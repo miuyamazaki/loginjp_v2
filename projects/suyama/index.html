@@ -62,6 +62,7 @@ section{border-bottom:1px solid var(--ink)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .pair img{display:block;width:100%;height:auto}
 .pair img + img{border-left:1px solid var(--ink)}
+.solo img{display:block;height:calc(100vh - 44px);width:auto;max-width:100%;margin:0 auto;object-fit:cover}
 .big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
 .ph-note{opacity:.65}
 .tee{text-transform:uppercase;letter-spacing:-.01em}
@@ -94,6 +95,7 @@ section{border-bottom:1px solid var(--ink)}
 @media(max-width:760px){
   .top{grid-template-columns:1fr 1fr}.top > :nth-child(2){display:none}
   .pair{grid-template-columns:minmax(0,1fr)}
+  .solo img{width:100%;height:auto}
   .pair img + img{border-left:0;border-top:1px solid var(--ink)}
   .hero,.shirt{grid-template-columns:minmax(0,1fr)}
   .hero{min-height:0}
@@ -164,8 +166,7 @@ section{border-bottom:1px solid var(--ink)}
   <img src="img/tee-back.jpg" alt="Back of the grey shirt laid flat, with scattered blue stationery shapes" width="1500" height="1500" loading="lazy">
 </section>
 
-<section class="pair" aria-label="Studio shoot">
-  <img src="img/studio-logo.jpg" alt="Two people in plain tees, one black and one white, each with a small Login.jp mark on the chest, against a white studio wall" width="1600" height="2000" loading="lazy">
+<section class="solo" aria-label="Studio shoot">
   <img src="img/studio-trio.jpg" alt="Three people in the grey shirt with the blue print in a white studio, one walking, one standing, one sitting on the floor" width="1600" height="2000" loading="lazy">
 </section>
 
