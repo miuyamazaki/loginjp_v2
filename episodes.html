@@ -48,16 +48,14 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
   </nav>
   <div class="side end">
-    <div class="switch" role="group" aria-label="View">
-      <button data-view="list" aria-pressed="true">Index</button>
-      <button class="track" id="switch" aria-label="Switch between index and release"><span class="knob"></span></button>
-      <button data-view="release" aria-pressed="false">Release</button>
-    </div>
   </div>
 </header>
 
 <style>
 .tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.tools .tags{justify-content:flex-start;flex:1 1 auto}
+.tools .switch{margin-left:auto}
 .tags button{height:28px;padding:0 10px;border-radius:999px;font:500 11px var(--sans);border:1px solid var(--ink);background:#fff;color:var(--ink)}
 .tags button[aria-pressed=true]{background:var(--ink);color:#fff}
 .tags small{margin-left:3px;font-size:inherit}
@@ -67,7 +65,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:#fff center/cover no-repeat}
-.stage .tags{position:absolute;z-index:2;left:16px;right:16px}
+.stage .tools{position:absolute;z-index:2;left:24px;right:24px}
 .bar{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}
 .arrows{display:flex;gap:8px}
 .arrows button{width:44px;height:44px;border:0;background:none;color:var(--mute)}
@@ -77,7 +75,14 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 <section class="rail" id="top" aria-label="Episodes carousel">
   <div class="stage">
     <div class="cyl" id="cyl"></div>
-    <div class="tags" id="tagsList" role="group" aria-label="Filter by genre"></div>
+    <div class="tools" id="toolsList">
+      <div class="tags" id="tagsList" role="group" aria-label="Filter by genre"></div>
+      <div class="switch" role="group" aria-label="View">
+        <button data-view="list" aria-pressed="true">Index</button>
+        <button class="track" id="switch" aria-label="Switch between index and release"><span class="knob"></span></button>
+        <button data-view="release" aria-pressed="false">Release</button>
+      </div>
+    </div>
     <div class="empty hidden" id="emptyList">No episodes in this genre yet</div>
     <div class="bar" id="bar">
       <span id="focus"></span>
@@ -115,7 +120,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 
 <style>
 .release{position:relative;height:calc(100vh - var(--hh,64px));height:calc(100svh - var(--hh,64px));min-height:420px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.release .tags{position:absolute;z-index:3;top:12px;left:16px;right:16px}
+.release .tools{position:absolute;z-index:3;top:12px;left:24px;right:24px}
 .goal{position:absolute;z-index:0;left:50%;top:44%;width:var(--gd,180px);height:var(--gd,180px);transform:translate(-50%,-50%);border:1px dashed var(--soft);border-radius:50%;display:grid;place-items:center;text-align:center;padding:18px;color:var(--mute);font:500 10px/1.4 var(--sans);transition:border-color .2s,background .2s,color .2s,transform .2s}
 #goalText{max-width:80%;transition:transform .2s}
 .goal.holding #goalText{position:absolute;top:12%;left:50%;transform:translateX(-50%);width:70%;max-width:none;font-size:9px;line-height:1.25}   /* while dragging, the text moves to the top of the ring so the held episode doesn't cover it */
@@ -127,7 +132,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 .release .empty{z-index:1}
 </style>
 <section class="release hidden" id="release" aria-label="Episodes, released">
-  <div class="tags" id="tagsRelease" role="group" aria-label="Filter by genre"></div>
+  <div class="tools" id="toolsRelease"><div class="tags" id="tagsRelease" role="group" aria-label="Filter by genre"></div></div>
   <div class="goal" id="goal" aria-hidden="true"><span id="goalText">Pull an episode up here to learn more</span></div>
   <div id="balls"></div>
   <div class="empty hidden" id="emptyRelease">No episodes in this genre yet</div>
@@ -261,8 +266,8 @@ function layout(){
   cyl.style.perspective = g.persp + 'px';
   const vh = stage.clientHeight;
   const half = g.size/2 * g.persp / (g.persp + g.D + g.R);   // on-screen radius of the circle in front
-  const tagsH = $('tagsList').offsetHeight;
-  $('tagsList').style.top = Math.max(document.querySelector('header').offsetHeight + 12, vh/2 - half - 110*g.k - tagsH) + 'px';
+  const tagsH = $('toolsList').offsetHeight;
+  $('toolsList').style.top = Math.max(document.querySelector('header').offsetHeight + 12, vh/2 - half - 110*g.k - tagsH) + 'px';
   $('bar').style.top = (vh/2 + half + 80*g.k) + 'px';
   tiles.forEach(t => { t.style.width = t.style.height = g.size + 'px'; t.style.margin = `-${g.size/2}px 0 0 -${g.size/2}px`; });
   update();
@@ -315,6 +320,7 @@ function setView(v){
   $('index').classList.toggle('hidden', v !== 'index');
   $('release').classList.toggle('hidden', v !== 'release');
   document.querySelectorAll('.switch [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  $(v === 'release' ? 'toolsRelease' : 'toolsList').appendChild(document.querySelector('.switch'));   // the switch sits at the right end of the genre tags
   scrollTo({top:0, behavior:'instant'});
   if (v === 'list'){ layout(); scrollTo({top: home(), behavior:'instant'}); }
   if (v === 'release') release.start(); else release.stop();
