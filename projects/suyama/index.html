@@ -135,7 +135,7 @@ section{border-bottom:1px solid var(--ink)}
   </div>
 </header>
 
-<div class="band" aria-hidden="true"><div class="run" id="run"></div></div>
+
 
 <section class="shoot" aria-label="Campaign shoot">
   <figure>
@@ -170,24 +170,13 @@ section{border-bottom:1px solid var(--ink)}
   <div class="frame"><video src="video/suyama-tee.mp4" poster="video/suyama-tee.jpg" controls playsinline preload="metadata" width="1440" height="1080"></video></div>
 </section>
 
-<section aria-label="Credits">
-  <div class="head lbl"><span>04 — Credits</span><span class="ph-note">Placeholder</span></div>
-  <div class="credits lbl">
-    <div><p class="ph-note">Role</p><p>Name</p></div>
-    <div><p class="ph-note">Role</p><p>Name</p></div>
-    <div><p class="ph-note">Role</p><p>Name</p></div>
-    <div><p class="ph-note">Thanks</p><p>Suyama Stationery Shop</p></div>
-  </div>
-</section>
+
 
 <footer class="end">
-  <p class="word">Login.jp</p>
   <div class="links lbl"><a href="../../articles.html" target="_top">← All projects</a><a href="../../index.html" target="_top">Episodes</a><span>© 2026 login.jp</span></div>
 </footer>
 
 <script>
-// fill the running band with the word, twice over so it can loop seamlessly
-document.getElementById('run').innerHTML = '<span>Login.jp</span>'.repeat(40);
 // when this page is opened inside the Projects page, Esc closes it there
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parent !== window) parent.postMessage({loginjp: 'close'}, '*'); });
 </script>
