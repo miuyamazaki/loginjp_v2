@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articles — login.jp</title>
+<meta name="claude:search" content="Behind the Shutter, the articles page of The Shoten by login.jp: interviews with the people behind the family-owned shops where each DJ set was filmed. A list of episodes leads to each interview, laid out with a small fixed portrait of the interviewee on the left and the scrolling question-and-answer transcript on the right. Quiet, minimal white layout with small type and wide margins, like a photographer's portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#111;--mute:#767676;--soft:#9a9a9a;--line:#eee;--sans:'Inter Tight','Helvetica Neue',Arial,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:#fff;color:var(--ink);font:11px/1.5 var(--mono);text-transform:uppercase;overflow-x:clip}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:rgba(255,255,255,.92);font:500 12px var(--sans)}
+header .side{display:flex;align-items:center;flex:1 1 0}
+header .side.end{justify-content:flex-end}
+.logo img{height:34px;width:auto;display:block;image-rendering:pixelated}
+header nav{display:flex;gap:16px}
+header nav a{text-decoration:none;color:var(--mute);position:relative}
+header nav a:hover,header nav a:focus-visible{color:var(--ink)}
+header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:center}}
+</style>
+<header>
+  <div class="side"><a class="logo" href="index.html" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
+  <nav aria-label="Main">
+    <a href="index.html">Episodes</a>
+    <a href="articles.html" class="on" aria-current="page">Articles</a>
+    <a href="#contact">About</a>
+    <a href="#contact">Contact</a>
+    <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
+  </nav>
+  <div class="side end"></div>
+</header>
+
+<style>
+.disc{position:absolute;inset:0;border-radius:50%;background:#000}
+.photo{position:absolute;inset:0;background:transparent center/contain no-repeat}
+
+/* quiet two-column layout: a fixed column on the left, scrolling text on the right */
+main{font:400 13px/1.45 var(--sans);text-transform:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:0 24px}
+.fix{align-self:start;position:sticky;top:var(--hh,64px);height:calc(100vh - var(--hh,64px));height:calc(100svh - var(--hh,64px));display:flex;flex-direction:column;padding:28px 0 22px}
+.flow{padding:28px 0 140px;min-height:calc(100svh - var(--hh,64px))}
+.lbl{margin:0;color:var(--mute)}
+.pic{position:relative;width:clamp(150px,17vw,250px);aspect-ratio:3/4;margin-top:44px;background:#f3f3f3;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .ep{position:absolute;left:12%;right:12%;top:50%;aspect-ratio:1;transform:translateY(-50%)}
+.pic .ep:has(.photo){mix-blend-mode:multiply}
+.pic.blank{background:none}
+.disc{position:absolute;inset:0;border-radius:50%;background:#000}
+.photo{position:absolute;inset:0;background:transparent center/contain no-repeat}
+.fix .foot{margin-top:auto;display:flex;justify-content:space-between;gap:12px;color:var(--mute)}
+.block{margin:0 0 26px;max-width:28em}
+.block p{margin:0}
+.dim{color:var(--mute)}
+a.plain{text-decoration:none}a.plain:hover{text-decoration:underline;text-underline-offset:2px}
+.sample{color:var(--mute);font-style:italic}
+
+/* list of interviews */
+.ilist{list-style:none;margin:0;padding:0}
+.ilist li{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:10px;max-width:28em}
+.ilist a{display:contents;text-decoration:none}
+.ilist a:hover .nm,.ilist a:focus-visible .nm{text-decoration:underline;text-underline-offset:2px}
+.ilist .off{color:#b5b5b5}
+
+/* interview */
+.qa{max-width:30em;margin-top:44px}
+.qa p{margin:0 0 18px}
+.qa b{display:block;font-weight:400;color:var(--mute)}
+.qa .q{color:var(--mute)}
+.qa .q b{color:#b5b5b5}
+.more{margin-top:56px;max-width:28em}
+.more p{margin:0}
+
+@media(max-width:760px){
+  .cols{grid-template-columns:minmax(0,1fr);gap:0;padding:0 20px}
+  .fix{position:relative;top:auto;height:auto;padding:24px 0 8px}
+  .fix .foot{display:none}
+  .pic{width:min(60vw,240px);margin-top:28px}
+  .flow{padding:28px 0 80px;min-height:0}
+}
+</style>
+<main id="main"></main>
+
+<style>
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:40px;padding:48px 24px 28px;background:var(--ink);color:#fff}
+footer .col{display:flex;flex-direction:column;gap:4px;flex:1 1 180px}
+footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .dim{color:#b5b5b5}
+footer dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 16px;margin:0;flex:2 1 420px;max-width:620px}
+footer dd{margin:0}
+footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:28px;border-top:1px solid #333;color:#b5b5b5}
+@media(max-width:520px){footer dl{grid-template-columns:minmax(0,1fr)}footer dd{margin-bottom:8px}}
+</style>
+<footer id="contact">
+  <div class="col"><span>login.jp</span><span class="dim">@login.jp_</span></div>
+  <nav class="col" aria-label="Social">
+    <a href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.instagram.com/Login.jp_" target="_blank" rel="noopener">Instagram ↗</a><a href="https://www.tiktok.com/@login.jp" target="_blank" rel="noopener">TikTok ↗</a><a href="https://soundcloud.com/login-jp" target="_blank" rel="noopener">SoundCloud ↗</a><a href="mailto:hello@loginjp.org">Email ↗</a>
+  </nav>
+  <dl>
+    <dt class="dim">Company name/会社名</dt><dd>login.jp Inc./株式会社login.jp</dd>
+    <dt class="dim">Founded/設立</dt><dd>April 2026/2026年4月</dd>
+    <dt class="dim">Address/住所</dt><dd>東京都渋谷区道玄坂1丁目10番8号渋谷道玄坂東急ビル2F−C<br>2F-C Shibuya Dogenzaka Tokyu Building 1-10-8 Dogenzaka, Shibuya-ku, Tokyo, Japan</dd>
+  </dl>
+  <div class="base"><a href="mailto:hello@loginjp.org">hello@loginjp.org</a><span>Copyright © 2026 login.jp. All rights reserved.</span></div>
+</footer>
+
+<script src="data/episodes.js"></script>
+<script src="data/articles.js"></script>
+<script>
+{
+const {EPS, GENRE, PHOTOS, GENRE_LABEL} = window.LOGINJP;
+const A = window.ARTICLES || {};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eps = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n] || '', photo:PHOTOS[n] || '', a:A[n]}));
+const withArticle = eps.filter(e => e.a);
+const main = document.getElementById('main');
+const art = (e) => e.photo ? `<span class="photo" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
+
+const pic = (e, big) => e.a && e.a.visual
+  ? `<div class="pic"><img src="${esc(e.a.visual)}" alt="${esc(e.a.interviewee || e.name)}"></div>`
+  : `<div class="pic${big ? '' : ''}"><div class="ep" aria-hidden="true">${art(e)}</div></div>`;
+const foot = '<div class="foot"><span>© 2026 login.jp</span><span>Behind the Shutter</span></div>';
+
+function listView(){
+  document.title = 'Articles — login.jp';
+  const first = withArticle[0] || eps[0];
+  main.innerHTML = `<div class="cols">
+    <div class="fix">
+      <p class="lbl">Behind the Shutter</p>
+      <div id="prev">${pic(first)}</div>
+      ${foot}
+    </div>
+    <div class="flow">
+      <p class="lbl block">Interviews</p>
+      <div class="block"><p>Conversations with the people behind the family-owned shops where each episode of The Shoten was filmed.</p></div>
+      <ol class="ilist">${eps.map(e => e.a
+        ? `<li><a href="#ep${e.num}" data-n="${e.n}"><span class="dim">EP ${e.num}</span><span class="nm">${esc(e.name)}</span><span class="dim">${esc(e.date)}</span></a></li>`
+        : `<li class="off"><span>EP ${e.num}</span><span>${esc(e.name)}</span><span>Soon</span></li>`).join('')}</ol>
+    </div>
+  </div>`;
+  const show = (ev) => { const l = ev.target.closest('a[data-n]'); if (l) document.getElementById('prev').innerHTML = pic(eps.find(x => x.n === +l.dataset.n)); };
+  main.querySelector('.ilist').addEventListener('mouseover', show);
+  main.querySelector('.ilist').addEventListener('focusin', show);
+}
+
+function articleView(e){
+  const a = e.a, i = withArticle.indexOf(e);
+  const prev = i > 0 ? withArticle[i - 1] : null, next = i >= 0 && i < withArticle.length - 1 ? withArticle[i + 1] : null;
+  document.title = `${e.name} — Articles — login.jp`;
+  main.innerHTML = `<div class="cols">
+    <div class="fix">
+      <p class="lbl">EP #${e.num} — ${esc(e.name)}</p>
+      ${pic(e)}
+      ${foot}
+    </div>
+    <article class="flow">
+      <p class="block"><a class="plain dim" href="#">‹ All interviews</a></p>
+      <div class="block">
+        <p>${esc(e.name)}</p>
+        ${a && a.interviewee ? `<p>${[a.interviewee, a.role].filter(Boolean).map(esc).join(', ')}</p>` : ''}
+        <p class="dim">${esc(e.date)}${GENRE_LABEL[e.genre] ? ' · ' + esc(GENRE_LABEL[e.genre]) : ''}</p>
+      </div>
+      ${a ? `
+        ${a.sample ? '<p class="block sample">Sample text: the real interview will replace this.</p>' : ''}
+        ${a.intro ? `<div class="block"><p>${esc(a.intro)}</p></div>` : ''}
+        <div class="qa">${(a.transcript || []).map(([k, t]) => `<p class="${k === 'q' ? 'q' : 'a'}"><b>${k === 'q' ? 'login.jp' : esc(a.interviewee || 'Guest')}</b>${esc(t)}</p>`).join('')}</div>
+      ` : `<div class="block"><p class="dim">The interview from this episode is coming soon.</p></div>`}
+      <div class="more">
+        <p><a class="plain" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">Watch the episode on YouTube ↗</a></p>
+        ${prev ? `<p><a class="plain" href="#ep${prev.num}">Newer: ${esc(prev.name)}</a></p>` : ''}
+        ${next ? `<p><a class="plain" href="#ep${next.num}">Older: ${esc(next.name)}</a></p>` : ''}
+        <p><a class="plain" href="index.html">All episodes</a></p>
+      </div>
+    </article>
+  </div>`;
+}
+
+function route(){
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+  const m = location.hash.match(/^#ep(\d+)$/), e = m && eps.find(x => x.n === +m[1]);
+  if (e) articleView(e); else listView();
+  scrollTo({top:0, behavior:'instant'});
+}
+addEventListener('hashchange', () => { if (location.hash !== '#contact') route(); });
+const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'));
+ro.observe(document.querySelector('header'));
+route();
+}
+</script>
+</body>
+</html>

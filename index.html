@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Shoten — login.jp</title>
-<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll a curved 3D carousel of round episode tiles, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
+<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll an endless curved 3D carousel of round episode tiles, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +42,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
   <div class="side"><a class="logo" href="#top" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
   <nav aria-label="Main">
     <a href="#top" class="on" aria-current="page">Episodes</a>
+    <a href="articles.html">Articles</a>
     <a href="#contact">About</a>
     <a href="#contact">Contact</a>
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
@@ -205,22 +206,10 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
   <div class="d-foot"><span id="dCount"></span></div>
 </div>
 
+<script src="data/episodes.js"></script>
 <script>
 {
-const EPS = [
-  [36,'Tojuen','Oct 2026'],[35,'Fujiya Senkobo','Sep 2026'],[34,'Hyōsekibashi','Sep 2026'],[33,'Kosoan','Aug 2026'],[32,'Sadogashima','July 2026'],[31,'Sado Fish Market','July 2026'],
-  [30,'Ōnogame','July 2026'],[29,'Sadogashima Rice Field','July 2026'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
-  [24,'Daishichi Shuzo','Mar 2026'],[23,'Daishichi Shuzo','Mar 2026'],[22,'Kamado','Mar 2026'],[21,'Hinoya','Feb 2026'],[20,'Tori Sei','Feb 2026'],[19,'Mitakaya Yakiimo','Jan 2026'],
-  [18,'Tsukuba Circuit','Nov 2025'],[17,'Record Ongaku Tokoya Seki','Dec 2025'],[16,'Namidabashi Oshimaya','Dec 2025'],[15,'Nakamura Katsuji','Nov 2025'],[14,'Tambo','Oct 2025'],[13,'Negizen','Oct 2025'],
-  [12,'Shuren Kyudo','Sep 2025'],[11,'R32 Skyline','Aug 2025'],[10,'Tea Ceremony','Aug 2025'],[9,'Shinohara Furin Honpo','Jul 2025'],[8,'Isuzu Sports','Jun 2025'],[7,'Suyama Bunguten','Jun 2025'],
-  [6,'Katoya','May 2025'],[5,'Katoya','May 2025'],[4,'Yamamoto Shoten','Apr 2025'],[3,'Coffee Lawn','Apr 2025'],[2,'Greenhouse Machida','Mar 2025'],[1,'Uoyou','Feb 2025']
-];
-// Genre per episode number. PLACEHOLDER assignments: replace with each episode's real genre.
-const GENRE = {36:'house',35:'ambient',34:'techno',33:'hiphop',32:'house',31:'techno',30:'ambient',29:'ambient',28:'hiphop',27:'house',26:'techno',25:'ambient',
-  24:'house',23:'techno',22:'hiphop',21:'house',20:'techno',19:'ambient',18:'techno',17:'hiphop',16:'house',15:'hiphop',14:'ambient',13:'house',
-  12:'ambient',11:'techno',10:'ambient',9:'house',8:'techno',7:'hiphop',6:'house',5:'house',4:'hiphop',3:'ambient',2:'hiphop',1:'techno'};
-// Episodes with a photo in images/epNN.jpg
-const PHOTOS = {36:'images/ep36.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',3:'images/ep03.jpg'};
+const {EPS, GENRE, PHOTOS} = window.LOGINJP;   // episode list lives in data/episodes.js
 const TAGS = [['all','All'],['house','House'],['hiphop','Hip Hop'],['techno','Techno'],['ambient','Ambient']];
 const STEP = 80;
 
@@ -329,8 +318,8 @@ function setView(v){
   if (v === 'release') release.start(); else release.stop();
 }
 
-// "Behind the Shutter" article page for each episode. Change this pattern to match where the article pages will live.
-const ARTICLE_URL = (e) => `behind-the-shutter/ep${e.num}.html`;
+// "Behind the Shutter" opens that episode's interview on the Articles page (articles.html#epNN).
+const ARTICLE_URL = (e) => `articles.html#ep${e.num}`;
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 let cur = -1, trackFor = null;
 const track = () => $('track');
