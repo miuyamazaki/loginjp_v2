@@ -29,7 +29,8 @@ header nav{display:flex;gap:16px}
 header nav a{text-decoration:none;color:var(--mute);position:relative}
 header nav a:hover,header nav a:focus-visible{color:var(--ink)}
 header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:center}}
+header{justify-content:flex-start;column-gap:40px}header .side{flex:0 0 auto}
+@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-start}}
 /* articles: every bit of text on this page is set in Arial */
 :root{--sans:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif}
 </style>
