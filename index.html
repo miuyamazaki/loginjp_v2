@@ -404,20 +404,27 @@ $('dBack').addEventListener('click', close);
 {
   const t = $('track'); let raf = 0, lock = 0;
   t.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(t.scrollLeft / slideStep()); if (i !== cur) card(i); }); }, {passive:true});
-  // Trackpad swipe or mouse wheel anywhere on the screen: one gesture moves one episode.
-  // Momentum after a swipe is ignored until the wheel goes quiet, so it never skips or snaps back.
-  let acc = 0, locked = false, idle;
+  // Trackpad swipe or mouse wheel anywhere on the screen: the strip follows the gesture 1:1,
+  // then, once the gesture goes quiet, it eases onto an episode (the small "click" stop).
+  // A tiny nudge settles back; a deliberate move goes at least one episode on; a fling travels further.
+  let idle, from = null;
   $('detail').addEventListener('wheel', (ev) => {
     const narrow = innerWidth <= 760;                                // narrow layout scrolls up/down, so only sideways counts there
     const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
     const d = sideways ? ev.deltaX : (narrow ? 0 : ev.deltaY);
     if (!d) return;
     ev.preventDefault();
-    clearTimeout(idle); idle = setTimeout(() => { acc = 0; locked = false; }, 160);
-    if (locked) return;
-    acc += ev.deltaMode === 1 ? d * 16 : d;
-    if (Math.abs(acc) < 40) return;
-    show(cur + Math.sign(acc)); acc = 0; locked = true;
+    const step = slideStep();
+    if (from === null){ from = Math.round(t.scrollLeft / step); t.classList.add('drag'); }   // snapping off while moving
+    t.scrollLeft += ev.deltaMode === 1 ? d * 16 : ev.deltaMode === 2 ? d * step : d;
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      const p = t.scrollLeft / step, off = p - from;
+      let i = Math.round(p);
+      if (off > .1) i = Math.max(i, from + 1); else if (off < -.1) i = Math.min(i, from - 1); else i = from;
+      from = null; t.classList.remove('drag');
+      show(Math.max(0, Math.min(list.length - 1, i)));
+    }, 110);
   }, {passive:false});
   let down = null, moved = false;
   t.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') return; down = {x: ev.clientX, l: t.scrollLeft}; moved = false; });
