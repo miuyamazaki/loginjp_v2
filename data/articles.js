@@ -21,6 +21,7 @@ window.ARTICLES = {
   36: {
     sample: true,
     visual: 'images/articles/ep36.jpg',
+    scan: 'images/articles/ep36-card.jpg',
     featuring: '@dj_name',
     location: 'Town, Prefecture',
     interviewee: 'Interviewee name',

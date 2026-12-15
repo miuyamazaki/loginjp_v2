@@ -173,7 +173,7 @@ function pixels(n){
 }
 function hero(e){
   const a = e.a;
-  if (a && a.scan) return `<div class="hero scan"><img src="${esc(a.scan)}" alt="${esc((who(e) || e.name) + ': questionnaire filled in by hand')}">${pixels(e.n)}</div>`;
+  if (a && a.scan) return `<div class="hero scan"><img src="${esc(a.scan)}" alt="${esc((who(e) || e.name) + ": questionnaire filled in by hand")}"></div>`;
   if (a && a.visual) return `<div class="hero"><img src="${esc(a.visual)}" alt="${esc(who(e) || e.name)}">${pixels(e.n)}<div class="inset"><img src="${esc(a.inset || a.visual)}" alt=""></div></div>`;
   return `<div class="hero art"><div class="ep" aria-hidden="true">${art(e)}</div>${pixels(e.n)}</div>`;
 }
