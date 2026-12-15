@@ -12,35 +12,16 @@
 body{margin:0;background:#fff;color:var(--ink);font:500 12px/1.5 var(--sans);text-transform:uppercase}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:rgba(255,255,255,.92);font:500 12px var(--sans)}
-header .side{display:flex;align-items:center;flex:1 1 0}
-.logo img{height:34px;width:auto;display:block;image-rendering:pixelated}
-header nav{display:flex;gap:16px}
-header nav a{text-decoration:none;color:var(--mute)}
-header nav a:hover,header nav a:focus-visible{color:var(--ink)}
-header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
-@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-end}}
-header{position:fixed;left:0;right:0;background:none}
-header .side{display:none}   /* the logo sits in the middle of the screen instead */
-.hero{display:grid;place-items:center;height:100vh;height:100svh;background:#fff}
+.hero{display:grid;place-items:center;height:100vh;height:100svh;background:#fff;text-decoration:none;color:var(--ink)}
+.hero .mark{display:flex;flex-direction:column;align-items:center;gap:20px}
+.hero .enter{color:var(--mute);letter-spacing:.04em}
+.hero:hover .enter,.hero:focus-visible .enter{color:var(--ink)}
 .hero img{display:block;width:clamp(96px,14vw,200px);height:auto;image-rendering:pixelated}
 </style>
 </head>
 <body>
-<header>
-  <div class="side"><a class="logo" href="index.html" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
-  <nav aria-label="Main">
-    <a href="episodes.html">Episodes</a>
-    <a href="articles.html">Projects</a>
-    <a href="about.html">About</a>
-    <a href="contact.html">Contact</a>
-    <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
-  </nav>
-  <div class="side"></div>
-</header>
 <main>
-  <div class="hero"><a href="episodes.html" aria-label="login.jp — enter the episodes"><img src="images/logo.png" alt="login.jp"></a></div>
+  <a class="hero" href="episodes.html"><span class="mark"><img src="images/logo.png" alt="login.jp"><span class="enter">Click to enter</span></span></a>
 </main>
 </body>
 </html>
