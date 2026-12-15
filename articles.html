@@ -150,8 +150,7 @@ function page(e){
     const ql = (a.qLabel || 'L') + ':', al = (a.aLabel || (a.interviewee || 'A')[0].toUpperCase()) + ':';
     tx = (a.transcript || []).map(([k, t]) => k === 'h' ? `<h3>Subtitle: ${esc(t)}</h3>` : `<p>${k === 'q' ? ql : al}${esc(t)}</p>`).join('')
       + (a.sample ? '<p class="note">Sample text: the real interview will replace this.</p>' : '');
-  } else tx = '<p class="soon">Interview coming soon.</p>';
-  tx += '<p class="note">Watch the episode on <a href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">YouTube ↗</a></p>';
+  } else tx = '';
   return `<article class="page">
     <div class="mh"><span>Behind_the_Shutter</span><span>Episode_#${e.num}</span><span>${esc(e.date)}</span></div>
     <h1>${esc(e.name)}</h1>
