@@ -42,7 +42,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
   <div class="side"><a class="logo" href="#top" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
   <nav aria-label="Main">
     <a href="#top" class="on" aria-current="page">Episodes</a>
-    <a href="articles.html">Articles</a>
+    <a href="articles.html">Projects</a>
     <a href="#contact">About</a>
     <a href="#contact">Contact</a>
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
@@ -318,7 +318,7 @@ function setView(v){
   if (v === 'release') release.start(); else release.stop();
 }
 
-// "Behind the Shutter" opens that episode's interview on the Articles page (articles.html#epNN).
+// "Behind the Shutter" opens that episode's interview on the Projects page (articles.html#epNN).
 const ARTICLE_URL = (e) => `articles.html#ep${e.num}`;
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 let cur = -1, trackFor = null;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Articles — login.jp</title>
+<title>Projects — login.jp</title>
 <meta name="claude:search" content="Behind the Shutter, the articles page of The Shoten by login.jp: interviews with the people behind the family-owned shops where each DJ set was filmed. An index of narrow vertical strips runs sideways across the page, one per episode, each a small live preview of that interview page; hovering widens a strip to show more, and clicking unfolds it into the full article with the hand-filled questionnaire card or photo, meta details and the question-and-answer transcript.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=IBM+Plex+Mono:wght@400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
   <div class="side"><a class="logo" href="index.html" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
   <nav aria-label="Main">
     <a href="index.html">Episodes</a>
-    <a href="articles.html" class="on" aria-current="page">Articles</a>
+    <a href="articles.html" class="on" aria-current="page">Projects</a>
     <a href="#contact">About</a>
     <a href="#contact">Contact</a>
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
@@ -153,10 +153,10 @@ function page(e){
   } else tx = '';
   return `<article class="page">
     <div class="mh"><span>Behind_the_Shutter</span><span>Episode_#${e.num}</span><span>${esc(e.date)}</span></div>
-    <h1>${esc(e.name)}</h1>
+    <h1>Project #${e.num}</h1>
     <div class="m2">
       <div><span>Featuring:</span><span>${a && a.featuring ? esc(a.featuring) : '—'}</span></div>
-      <div><span>Location:</span><span>${snake(a && a.location ? a.location : e.name)}</span></div>
+      <div><span>Location:</span><span>${a && a.location ? snake(a.location) : '—'}</span></div>
       <div><span>${a ? `Interview with the ${esc(a.role || 'owner')}:` : 'Interview:'}</span><span>${a ? esc(a.interviewee || '') : 'Coming soon'}</span></div>
     </div>
     <div class="cols">${vis}<div class="tx">${tx}</div></div>
@@ -166,8 +166,8 @@ function page(e){
 // ---------- the index ----------
 main.innerHTML = `<section class="idx" aria-label="Behind the Shutter: interviews">
   <div class="ihead"><span>Behind the Shutter<br>Interviews from The Shoten</span><div class="c"><h1>BEHIND THE SHUTTER</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
-  <div class="rail" id="rail">${eps.map(e => `<div class="strip${e.a ? '' : ' soon'}" role="link" tabindex="0" data-n="${e.n}" aria-label="EP ${e.num}: ${esc(e.name)}${e.a ? '' : ' (coming soon)'}">
-      <span class="tab" aria-hidden="true"><b>${e.n}</b>${esc(e.name)}</span>
+  <div class="rail" id="rail">${eps.map(e => `<div class="strip${e.a ? '' : ' soon'}" role="link" tabindex="0" data-n="${e.n}" aria-label="Project #${e.num}">
+      <span class="tab" aria-hidden="true">Project #${e.num}</span>
       <div class="mini" inert aria-hidden="true">${page(e)}</div>
     </div>`).join('')}<span class="idx-end"></span></div>
 </section>`;
@@ -201,14 +201,14 @@ function open(e, instant){
   const strip = rail.querySelector(`.strip[data-n="${e.n}"]`);
   strip.scrollIntoView({inline:'nearest', block:'nearest'});
   full = document.createElement('div');
-  full.className = 'full flat'; full.setAttribute('role', 'dialog'); full.setAttribute('aria-label', `EP ${e.num}: ${e.name}`);
+  full.className = 'full flat'; full.setAttribute('role', 'dialog'); full.setAttribute('aria-label', `Project #${e.num}`);
   full.innerHTML = `<button class="x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>${page(e)}`;
   setInsets(full, instant ? {t:0,r:0,b:0,l:0} : insetsFor(strip));
   document.body.appendChild(full);
   document.body.classList.add('locked');
   full.querySelector('.x').addEventListener('click', () => { location.hash = ''; });
   openN = e.n;
-  document.title = `${e.name} — Articles — login.jp`;
+  document.title = `Project #${e.num} — Projects — login.jp`;
   requestAnimationFrame(() => requestAnimationFrame(() => { full.classList.remove('flat'); setInsets(full, {t:0,r:0,b:0,l:0}); }));
   full.querySelector('.x').focus({preventScroll:true, focusVisible:false});
 }
@@ -217,7 +217,7 @@ function close(){
   const f = full, strip = rail.querySelector(`.strip[data-n="${openN}"]`);
   full = null; openN = null;
   document.body.classList.remove('locked');
-  document.title = 'Articles — login.jp';
+  document.title = 'Projects — login.jp';
   f.scrollTop = 0;
   setInsets(f, insetsFor(strip));
   setTimeout(() => f.remove(), 500);
