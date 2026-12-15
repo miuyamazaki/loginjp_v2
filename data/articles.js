@@ -42,13 +42,5 @@ window.ARTICLES = {
       ['q', 'What would you like people to know before they visit?'],
       ['a', 'A last answer goes here, closing the conversation.'],
     ],
-    transcript_ja: [
-      ['q', '（質問の日本語訳）'],
-      ['a', '（ここに回答の日本語訳が入ります。サンプルの文章です。）'],
-      ['q', '（質問の日本語訳）'],
-      ['a', '（回答の日本語訳）'],
-      ['q', '（質問の日本語訳）'],
-      ['a', '（回答の日本語訳）'],
-    ],
   },
 };
