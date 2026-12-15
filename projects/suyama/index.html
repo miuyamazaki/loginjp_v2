@@ -57,7 +57,11 @@ img{display:block;max-width:100%}
 /* sections */
 section{border-bottom:1px solid var(--ink)}
 .head{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--ink)}
-.shoot img{display:block;width:100%;height:auto;filter:saturate(.92)}
+.shoot img,.bleed img{display:block;width:100%;height:auto}
+.shoot img{filter:saturate(.92)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pair img{display:block;width:100%;height:auto}
+.pair img + img{border-left:1px solid var(--ink)}
 .big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
 .ph-note{opacity:.65}
 .tee{text-transform:uppercase;letter-spacing:-.01em}
@@ -89,6 +93,8 @@ section{border-bottom:1px solid var(--ink)}
 
 @media(max-width:760px){
   .top{grid-template-columns:1fr 1fr}.top > :nth-child(2){display:none}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair img + img{border-left:0;border-top:1px solid var(--ink)}
   .hero,.shirt{grid-template-columns:minmax(0,1fr)}
   .hero{min-height:0}
   .hero .t,.shirt .art{border-right:0;border-bottom:1px solid var(--ink)}
@@ -151,12 +157,19 @@ section{border-bottom:1px solid var(--ink)}
   </div>
 </section>
 
+<section class="pair" aria-label="Studio shoot">
+  <img src="img/studio-logo.jpg" alt="Two people in plain tees, one black and one white, each with a small Login.jp mark on the chest, against a white studio wall" width="1600" height="2000" loading="lazy">
+  <img src="img/studio-trio.jpg" alt="Three people in the grey shirt with the blue print in a white studio, one walking, one standing, one sitting on the floor" width="1600" height="2000" loading="lazy">
+</section>
+
 <section class="video" aria-label="Campaign video">
   <div class="head lbl"><span>03 — Campaign video</span><span>Suyama Stationery Shop Tee</span></div>
   <div class="frame"><video src="video/suyama-tee.mp4" poster="video/suyama-tee.jpg" controls playsinline preload="metadata" width="1440" height="1080"></video></div>
 </section>
 
-
+<section class="bleed" aria-label="At the railway crossing">
+  <img src="img/crossing.jpg" alt="Two people in the grey shirts walking arm in arm over a railway crossing in town" width="2000" height="1333" loading="lazy">
+</section>
 
 <footer class="end">
   <div class="links lbl"><a href="../../articles.html" target="_top">← All projects</a><a href="../../index.html" target="_top">Episodes</a><span>© 2026 login.jp</span></div>
