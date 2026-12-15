@@ -57,11 +57,7 @@ img{display:block;max-width:100%}
 /* sections */
 section{border-bottom:1px solid var(--ink)}
 .head{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--ink)}
-.shoot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
-.shoot figure{margin:0;padding:20px;border-right:1px solid var(--ink)}
-.shoot figure img{width:100%;height:auto;filter:saturate(.92)}
-.shoot figcaption{margin-top:10px}
-.shoot .side{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.shoot img{display:block;width:100%;height:auto;filter:saturate(.92)}
 .big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
 .ph-note{opacity:.65}
 .tee{text-transform:uppercase;letter-spacing:-.01em}
@@ -93,9 +89,9 @@ section{border-bottom:1px solid var(--ink)}
 
 @media(max-width:760px){
   .top{grid-template-columns:1fr 1fr}.top > :nth-child(2){display:none}
-  .hero,.shoot,.shirt{grid-template-columns:minmax(0,1fr)}
+  .hero,.shirt{grid-template-columns:minmax(0,1fr)}
   .hero{min-height:0}
-  .hero .t,.shoot figure,.shirt .art{border-right:0;border-bottom:1px solid var(--ink)}
+  .hero .t,.shirt .art{border-right:0;border-bottom:1px solid var(--ink)}
   .hero .t{gap:40px}
   .credits{grid-template-columns:1fr 1fr}
   .credits div:nth-child(2){border-right:0}
@@ -136,15 +132,7 @@ section{border-bottom:1px solid var(--ink)}
 
 
 <section class="shoot" aria-label="Campaign shoot">
-  <figure>
-    <img src="img/shoot.jpg" alt="Two people wearing the grey shirt with the blue print, inside the crowded stationery shop" width="1800" height="1216" loading="lazy">
-    <figcaption class="lbl">From the campaign shoot, inside the shop</figcaption>
-  </figure>
-  <div class="side">
-    <span class="lbl">01 — The shoot</span>
-    <p class="big">A few lines about the shop and the shoot go here.</p>
-    <p class="ph-note">Placeholder text: replace it with the story of the project.</p>
-  </div>
+  <img src="img/shoot.jpg" alt="Two people wearing the grey shirt with the blue print, inside the crowded stationery shop" width="1800" height="1216" loading="lazy">
 </section>
 
 <section class="shirt" aria-label="The shirt">
