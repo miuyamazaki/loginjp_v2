@@ -179,7 +179,8 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card dt{font:500 10px var(--sans);text-transform:uppercase;margin-bottom:10px}
 .card dd{margin:0;text-decoration:underline;text-transform:uppercase;font-size:11px}
 .card .bts{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 12px;background:var(--ink);color:#fff;font:500 11px var(--sans);text-transform:uppercase;text-decoration:none}
-.card .bts .soon{color:#b5b5b5}
+.card .bts span:last-child{font-size:16px;transition:transform .2s}
+.card .bts:hover span:last-child{transform:translateX(4px)}
 .d-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:flex-end;font:500 11px var(--sans)}
 .d-foot a{text-decoration:none}
 @media(max-width:760px){
@@ -199,7 +200,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
       <h2 id="dName"></h2>
       <div class="two"><span class="num" id="dNum"></span><a class="watch" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">Watch on YouTube</a></div>
       <dl class="two" style="margin:0"><div><dt>Date</dt><dd id="dDate"></dd></div><div><dt>Genre</dt><dd id="dGenre"></dd></div></dl>
-      <div class="bts" id="dArticle"><span>Behind the Shutter</span><span class="soon">Coming soon</span></div>
+      <a class="bts" id="dArticle" href="#"><span>Behind the Shutter</span><span aria-hidden="true">→</span></a>
     </div>
   </div>
   <div class="d-foot"><span id="dCount"></span></div>
@@ -319,7 +320,8 @@ function setView(v){
   if (v === 'release') release.start(); else release.stop();
 }
 
-// "Behind the Shutter" will hold the interviews (not the Projects). No page yet, so it is not a link.
+// "Behind the Shutter" opens that shop's interview page (not the Projects).
+const BTS_URL = (e) => `behind-the-shutter.html?ep=${e.n}`;
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 let cur = -1, trackFor = null;
 const track = () => $('track');
@@ -336,6 +338,8 @@ function card(i){
   cur = Math.max(0, Math.min(list.length - 1, i));
   const e = list[cur];
   $('dName').textContent = e.name;
+  $('dArticle').href = BTS_URL(e);
+  $('dArticle').setAttribute('aria-label', `Behind the Shutter: ${e.name}, EP #${e.num}`);
   $('dNum').textContent = `EP #${e.num}`;
   $('dDate').textContent = e.date;
   $('dGenre').textContent = GENRE_LABEL[e.genre] || '—';
