@@ -13,7 +13,7 @@
 window.ARTICLES = {
   36: {
     sample: true,
-    visual: '',
+    visual: 'images/articles/ep36.png',
     interviewee: 'Interviewee name',
     role: 'Owner',
     intro: 'This is where a short introduction to the shop and the person behind it goes: a few sentences that set the scene before the conversation begins.',
