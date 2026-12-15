@@ -27,8 +27,8 @@ header .side.end{justify-content:flex-end}
 .logo img{height:34px;width:auto;display:block;image-rendering:pixelated}
 header nav{display:flex;gap:16px}
 header nav a{text-decoration:none;color:var(--mute);position:relative}
-header nav a.on{color:var(--ink)}
-header nav a.on::after{content:"";position:absolute;left:50%;bottom:-7px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--ink)}
+header nav a:hover,header nav a:focus-visible{color:var(--ink)}
+header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .switch{display:flex;align-items:center;gap:2px;font:500 11px var(--sans)}
 .switch button{background:none;border:0;padding:0 6px;min-height:44px;color:var(--mute)}
 .switch button[aria-pressed=true]{color:var(--ink)}
@@ -41,7 +41,7 @@ header nav a.on::after{content:"";position:absolute;left:50%;bottom:-7px;width:3
 <header>
   <div class="side"><a class="logo" href="#top" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
   <nav aria-label="Main">
-    <a href="#top" class="on">Episodes</a>
+    <a href="#top" class="on" aria-current="page">Episodes</a>
     <a href="#contact">About</a>
     <a href="#contact">Contact</a>
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
