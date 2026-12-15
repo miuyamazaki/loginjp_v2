@@ -62,15 +62,14 @@ section{border-bottom:1px solid var(--ink)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .pair img{display:block;width:100%;height:auto}
 .pair img + img{border-left:1px solid var(--ink)}
-.solo img{display:block;height:calc(100vh - 44px);width:auto;max-width:100%;margin:0 auto;object-fit:cover}
 .big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
 .ph-note{opacity:.65}
 .tee{text-transform:uppercase;letter-spacing:-.01em}
 .story{margin:0;max-width:34em;font:400 15px/1.5 var(--mono)}
 
 .shirt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.shirt .art{padding:28px;border-right:1px solid var(--ink);display:grid;place-items:center;background:var(--cotton-lt)}
-.shirt .art img{width:min(100%,520px);height:auto}
+.shirt .art{border-right:1px solid var(--ink);overflow:hidden}
+.shirt .art img{display:block;width:100%;height:100%;object-fit:cover}
 .shirt .spec{padding:20px;display:flex;flex-direction:column;gap:22px}
 .spec dl{display:grid;grid-template-columns:9em 1fr;gap:0;margin:0;border-top:1px solid var(--ink)}
 .spec dt,.spec dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ink)}
@@ -95,8 +94,7 @@ section{border-bottom:1px solid var(--ink)}
 @media(max-width:760px){
   .top{grid-template-columns:1fr 1fr}.top > :nth-child(2){display:none}
   .pair{grid-template-columns:minmax(0,1fr)}
-  .solo img{width:100%;height:auto}
-  .pair img + img{border-left:0;border-top:1px solid var(--ink)}
+    .pair img + img{border-left:0;border-top:1px solid var(--ink)}
   .hero,.shirt{grid-template-columns:minmax(0,1fr)}
   .hero{min-height:0}
   .hero .t,.shirt .art{border-right:0;border-bottom:1px solid var(--ink)}
@@ -146,7 +144,7 @@ section{border-bottom:1px solid var(--ink)}
 </section>
 
 <section class="shirt" aria-label="The shirt">
-  <div class="art"><img class="mult" src="img/shapes.webp" alt="Graphic of scattered stationery shapes, each filled with the words Login.jp" width="1500" height="1233" loading="lazy"></div>
+  <div class="art"><img src="img/studio-trio.jpg" alt="Three people in the grey shirt with the blue print in a white studio, one walking, one standing, one sitting on the floor" width="1600" height="2000" loading="lazy"></div>
   <div class="spec">
     <span class="lbl">02 — The shirt</span>
     <h2 class="big tee">Suyama Stationery Shop Tee</h2>
@@ -164,10 +162,6 @@ section{border-bottom:1px solid var(--ink)}
 <section class="pair" aria-label="The shirt, front and back">
   <img src="img/tee-front.jpg" alt="Front of the grey shirt laid flat, with the blue portrait print" width="1500" height="1500" loading="lazy">
   <img src="img/tee-back.jpg" alt="Back of the grey shirt laid flat, with scattered blue stationery shapes" width="1500" height="1500" loading="lazy">
-</section>
-
-<section class="solo" aria-label="Studio shoot">
-  <img src="img/studio-trio.jpg" alt="Three people in the grey shirt with the blue print in a white studio, one walking, one standing, one sitting on the floor" width="1600" height="2000" loading="lazy">
 </section>
 
 <section class="bleed" aria-label="On the street">
