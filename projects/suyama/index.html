@@ -39,7 +39,6 @@ img{display:block;max-width:100%}
 /* hero: the title and the portrait */
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100vh - 44px);border-bottom:1px solid var(--ink)}
 .hero .t{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 24px;border-right:1px solid var(--ink);overflow:hidden}
-.hero .t::before{content:"";position:absolute;inset:0;background:var(--words);opacity:.13;pointer-events:none}
 .hero h1{position:relative;margin:0;font:700 clamp(44px,7.2vw,124px)/.88 var(--round);letter-spacing:-.04em;text-transform:uppercase}
 .hero h1 span{display:block}
 .hero .sub{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 24px;max-width:460px}
@@ -89,7 +88,6 @@ section{border-bottom:1px solid var(--ink)}
 .credits p{margin:0}
 
 .end{position:relative;padding:60px 20px 26px;overflow:hidden}
-.end::before{content:"";position:absolute;inset:0;background:var(--words);opacity:.5;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
 .end .word{position:relative;margin:0;font:700 clamp(70px,17vw,260px)/.8 var(--round);letter-spacing:-.06em}
 .end .links{position:relative;display:flex;justify-content:space-between;gap:12px;margin-top:clamp(30px,4.5vw,64px)}
 
