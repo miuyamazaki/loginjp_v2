@@ -165,7 +165,7 @@ function page(e){
 
 // ---------- the index ----------
 main.innerHTML = `<section class="idx" aria-label="Behind the Shutter: interviews">
-  <div class="ihead"><span>Behind the Shutter<br>Interviews from The Shoten</span><div class="c"><span>login.jp — ${eps.length} episodes</span><h1>BEHIND THE SHUTTER</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
+  <div class="ihead"><span>Behind the Shutter<br>Interviews from The Shoten</span><div class="c"><h1>BEHIND THE SHUTTER</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
   <div class="rail" id="rail">${eps.map(e => `<div class="strip${e.a ? '' : ' soon'}" role="link" tabindex="0" data-n="${e.n}" aria-label="EP ${e.num}: ${esc(e.name)}${e.a ? '' : ' (coming soon)'}">
       <span class="tab" aria-hidden="true"><b>${e.n}</b>${esc(e.name)}</span>
       <div class="mini" inert aria-hidden="true">${page(e)}</div>
