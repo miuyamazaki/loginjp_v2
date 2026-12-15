@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Articles — login.jp</title>
-<meta name="claude:search" content="Behind the Shutter, the articles page of The Shoten by login.jp: interviews with the people behind the family-owned shops where each DJ set was filmed. The whole page is a scanned print catalog with one spread per episode, newest first: the left page holds the date, title, portrait and intro, and the right page holds the question-and-answer interview, which scrolls inside the page. Drag a page sideways, swipe, or use the arrow keys to turn to the next episode. Grainy off-white paper on a dark surface, serif capitals with small sans labels, questions as underlined full-width lines and answers in a serif column, like a scanned design magazine.">
+<meta name="claude:search" content="Behind the Shutter, the articles page of The Shoten by login.jp: interviews with the people behind the family-owned shops where each DJ set was filmed. An index of narrow vertical strips runs sideways across the page, one per episode, each a small live preview of that interview page; hovering widens a strip to show more, and clicking unfolds it into the full article with the hand-filled questionnaire card or photo, meta details and the question-and-answer transcript.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=IBM+Plex+Mono:wght@400&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -32,12 +32,6 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 @media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:center}}
 /* articles: every bit of text on this page is set in Arial */
 :root{--sans:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif}
-/* articles: the whole page is black */
-body{background:#000}
-header{background:#000}
-header .logo img{filter:invert(1)}
-header nav a{color:#8a8a8a}
-header nav a:hover,header nav a:focus-visible,header nav a.on{color:#f1f1ef}
 </style>
 <header>
   <div class="side"><a class="logo" href="index.html" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
@@ -56,77 +50,55 @@ main{font:400 13px/1.45 var(--sans);text-transform:none}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:transparent center/contain no-repeat}
 
-/* the whole page is the catalog: one spread per episode, turned like paper */
-.stage{height:calc(100vh - var(--hh,64px));height:calc(100svh - var(--hh,64px));display:flex;flex-direction:column;background:#000;user-select:none;-webkit-user-select:none;font:400 11px/1.38 var(--mono);text-transform:uppercase}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 18px}
-.bar .lab{color:#8a8a8a}
-.nav2{display:flex;gap:12px}
-.nav2 button{width:26px;height:26px;display:grid;place-items:center;border:1px solid #f1f1ef;background:#000;color:#f1f1ef;font:400 17px/1 var(--sans);padding:0}
-.nav2 button:hover:not(:disabled){background:#f1f1ef;color:#000}
-.nav2 button:active{transform:translate(1px,1px);box-shadow:1px 1px 2px rgba(0,0,0,.35)}
-.nav2 button:disabled{opacity:.3;cursor:default;box-shadow:none}
-.nav2 button:focus:not(:focus-visible){outline:none}
-.area{flex:1 1 auto;min-height:0;display:grid;place-items:center;padding:0 0 28px}
-.book{position:relative;perspective:3200px;touch-action:pan-y;box-shadow:0 0 0 1px rgba(255,255,255,.04)}
-.book::after{content:"";position:absolute;top:1px;bottom:1px;left:-3px;right:-3px;z-index:-1;background:linear-gradient(90deg,#cfcfcc,#e9e9e6 3px,transparent 3px,transparent calc(100% - 3px),#e9e9e6 calc(100% - 3px),#cfcfcc)}
-.book.drag{cursor:grabbing}
-.leaf,.bpg{position:absolute;top:0;height:100%}
-.leaf{transform-style:preserve-3d;transform-origin:left center;transition:transform .9s cubic-bezier(.25,.1,.15,1)}
-.leaf.flat{transition:none}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.face.back{transform:rotateY(180deg)}
-.face::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;background:linear-gradient(90deg,rgba(0,0,0,.25),transparent 40%);opacity:var(--shade,0)}
-.pg{position:absolute;inset:0;overflow:hidden;background:#f1f1ef;color:#111}
-/* the fold */
-.pg.r::after,.pg.l::after{content:"";position:absolute;top:0;bottom:0;width:70px;pointer-events:none;z-index:2}
-.pg.r::after{left:0;background:linear-gradient(90deg,rgba(0,0,0,.13),rgba(0,0,0,.03) 25%,transparent)}
-.pg.l::after{right:0;background:linear-gradient(270deg,rgba(0,0,0,.09),transparent 30%)}
-.pg.l{border-right:1px solid #e4e4e4}
-/* left page: meta rows, then the photo to the bleed */
-.lp{position:absolute;inset:0;display:flex;flex-direction:column}
-.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 14px}
-.meta > :last-child{text-align:right}
-.meta.m1{padding-top:12px}
-.meta.m2{margin-top:auto;padding-bottom:12px;min-height:0}
-.meta.m2 span{display:block}
-.top2{flex:0 0 clamp(120px,22%,150px);display:flex;flex-direction:column}
-.hero{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#f2f2f0}
-.hero > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
-.hero.art{background:transparent}
-/* a scanned, hand-filled card laid on the page */
-.hero.scan{background:transparent}
-.hero.scan > img{left:8%;top:4%;width:84%;height:91%;object-fit:contain;object-position:50% 50%;filter:drop-shadow(1px 2px 4px rgba(0,0,0,.18))}
-.hero .ep{position:absolute;left:50%;top:50%;width:min(46%,46cqh);aspect-ratio:1;transform:translate(-50%,-50%)}
-.hero .ep:has(.photo){mix-blend-mode:multiply}
-.hero{container-type:size}
-.px{position:absolute;display:grid;grid-template-columns:repeat(3,var(--q));grid-auto-rows:var(--q);--q:clamp(7px,1.05vw,13px)}
-.px i{display:block}
-.inset{position:absolute;left:0;bottom:0;width:21%;aspect-ratio:3/4;background:#fff;padding:6px 6px 0 0}
-.inset img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(.9) brightness(1.1);display:block}
-/* right page: the interview, typed, scrolling inside the page */
-.rp{position:absolute;inset:0;display:flex;flex-direction:column;padding:12px 0 0 clamp(28px,6%,72px)}
-.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 clamp(16px,3%,40px) 0 0;scrollbar-width:thin;scrollbar-color:#bbb transparent}
-.tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.4fr);gap:0 clamp(18px,3%,36px);padding-bottom:60px}
-.tx.one{grid-template-columns:minmax(0,1fr)}
-.tx .c{min-width:0}
-.tx .c.side{padding-top:1.38em}
-.tx h3{margin:0 0 0;font:inherit}
-.tx .c > :is(p,div){margin:0 0 1.38em 4.4em;text-transform:none}
-.tx .c.side > :is(p,div){margin-left:0}
-.tx .q,.tx .a{white-space:pre-wrap}
-.tx .end{margin-top:2.8em;color:var(--mute)}
-.tx .end a{color:#111}
-/* phone: one page per episode, everything scrolls inside it */
-.pg.solo .sp{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-.sp .meta.m2{margin-top:44px}
-.sp .meta{grid-template-columns:1fr 1fr}
-.sp .meta.m1 > :nth-child(2){display:none}
-.sp .meta.m2 > :nth-child(1){display:none}
-.sp .hero{flex:none;aspect-ratio:4/5}
-.sp .tx{grid-template-columns:minmax(0,1fr);padding:18px 14px 60px}
-.sp .tx .c > :is(p,div){margin-left:2.6em}
-.sp .tx .side{display:none}
+/* ---------- the index: a sideways row of strips, each a live preview of an article page ---------- */
+.idx{height:calc(100vh - var(--hh,64px));height:calc(100svh - var(--hh,64px));display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+.ihead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:12px;padding:6px 16px 12px;font-size:11px;line-height:1.35;text-transform:uppercase}
+.ihead .c{text-align:center}
+.ihead h1{margin:4px 0 0;font:400 clamp(22px,2.6vw,34px)/1 var(--sans);letter-spacing:.02em}
+.ihead .r{text-align:right;color:var(--mute)}
+.rail{flex:1 1 auto;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;border-top:1px solid #111;scrollbar-width:thin;scrollbar-color:#111 transparent;overscroll-behavior-x:contain}
+.strip{--w:96px;position:relative;flex:0 0 var(--w);width:var(--w);border-right:1px solid #111;background:#fff;overflow:hidden;cursor:pointer;transition:flex-basis .35s cubic-bezier(.2,.7,.2,1),width .35s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;text-align:left}
+.strip:hover,.strip:focus-visible{--w:260px}
+.strip:focus-visible{outline:2px solid #111;outline-offset:-2px}
+.strip .tab{flex:none;display:flex;gap:6px;align-items:baseline;padding:4px 6px;border-bottom:1px solid #111;font-size:11px;white-space:nowrap;overflow:hidden;text-transform:uppercase}
+.strip .tab b{flex:none;font-weight:400;padding-right:6px;border-right:1px solid #111}
+.strip.soon .tab{color:var(--mute)}
+.strip .mini{position:relative;flex:1 1 auto;overflow:hidden}
+/* the real article page, drawn at a fixed width and scaled down: the strip shows its left part */
+.strip .mini .page{position:absolute;left:0;top:0;width:1100px;transform:scale(var(--k,.34));transform-origin:0 0;pointer-events:none}
+.idx-end{flex:0 0 40px}
+.full .page .mh{padding-right:44px}
+@media(max-width:700px){.ihead{grid-template-columns:1fr}.ihead > span{display:none}.strip{--w:72px}.strip:hover{--w:72px}.strip .mini .page{--k:.26}}
 
+/* ---------- an article page (the same markup is used for the preview and the full page) ---------- */
+.page{background:#fff;color:#111;padding:26px 32px 90px;font:400 13px/1.45 var(--sans);text-transform:none}
+.page .mh{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;font-size:11px;text-transform:uppercase}
+.page .mh > :last-child{text-align:right}
+.page h1{margin:56px 0 10px;font:400 clamp(44px,7vw,96px)/.92 var(--sans);letter-spacing:-.02em;text-transform:uppercase}
+.page .m2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:36px;font-size:11px;text-transform:uppercase}
+.page .m2 span{display:block}
+.page .m2 > :last-child{text-align:right}
+.page .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+.page .vis{position:relative;background:#f2f2f0}
+.page .vis img{display:block;width:100%;height:auto}
+.page .vis.art{aspect-ratio:3/4;background:none}
+.page .vis.art .ep{position:absolute;left:15%;right:15%;top:50%;aspect-ratio:1;transform:translateY(-50%)}
+.page .vis.art .ep:has(.photo){mix-blend-mode:multiply}
+.page .tx h3{margin:0 0 .4em;font:inherit;text-transform:uppercase}
+.page .tx p{margin:0 0 1.2em 3em;max-width:38em}
+.page .tx h3 ~ h3{margin-top:2em}
+.page .tx .note{color:var(--mute)}
+.page .tx a{color:inherit}
+.page .soon{font-size:22px;line-height:1.2;margin:0 0 16px}
+@media(max-width:700px){.full .page{padding:18px 16px 80px}.full .page .cols{grid-template-columns:minmax(0,1fr)}.full .page .m2,.full .page .mh{grid-template-columns:1fr 1fr}.full .page .mh > :nth-child(2),.full .page .m2 > :first-child{display:none}.full .page h1{margin-top:36px}}
+
+/* ---------- the full page: the strip unfolds over the index ---------- */
+.full{position:fixed;left:0;right:0;bottom:0;top:var(--hh,64px);z-index:6;background:#fff;overflow-y:auto;overscroll-behavior:contain;clip-path:inset(var(--ct,0) var(--cr,0) var(--cb,0) var(--cl,0));transition:clip-path .5s cubic-bezier(.2,.7,.2,1)}
+.full.flat{transition:none}
+.full .x{position:sticky;top:0;float:right;margin:10px 12px 0 0;width:30px;height:30px;display:grid;place-items:center;border:1px solid #111;background:#fff;z-index:2;padding:0}
+.full .x svg{width:12px;height:12px}
+.full .page{clear:none}
+body.locked{overflow:hidden}
 </style>
 <main id="main"></main>
 
@@ -163,204 +135,109 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&
 const eps = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n] || '', photo:PHOTOS[n] || '', a:A[n]}));
 const main = document.getElementById('main');
 const art = (e) => e.photo ? `<span class="photo" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
-const up = (t) => esc(String(t).toUpperCase());
-
-// ---------- page contents ----------
 const snake = (t) => esc(String(t || '').toUpperCase().replace(/\s+/g, '_'));
-const who = (e) => e.a ? (e.a.interviewee || '') : '';
-// small pixel squares scattered over the photo, like the logo; the same pattern every time for an episode
-const PX = ['#5d6b3c', '#2f3d2a', '#aaa494', '#8a8f7a'];
-function pixels(n){
-  let r = n * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
-  let out = '';
-  const spots = [[14,0],[86,22],[18,38],[40,78],[12,92]];
-  spots.forEach(([x, y], k) => {
-    if (k && rnd() < .2) return;
-    let cells = '';
-    for (let c = 0; c < 9; c++) cells += `<i style="background:${rnd() < .45 ? PX[Math.floor(rnd() * PX.length)] : 'transparent'}"></i>`;
-    out += `<div class="px" aria-hidden="true" style="left:${Math.min(88, x + rnd() * 6)}%;top:${Math.min(90, y + rnd() * 5)}%">${cells}</div>`;
-  });
-  return out;
-}
-function hero(e){
+
+// ---------- one article page ----------
+// This is the template every sub page uses. The same HTML is drawn small inside a strip (the preview)
+// and at full size when the strip is opened, so the preview is always the real page.
+function page(e){
   const a = e.a;
-  if (a && a.scan) return `<div class="hero scan"><img src="${esc(a.scan)}" alt="${esc((who(e) || e.name) + ": questionnaire filled in by hand")}"></div>`;
-  if (a && a.visual) return `<div class="hero"><img src="${esc(a.visual)}" alt="${esc(who(e) || e.name)}">${pixels(e.n)}<div class="inset"><img src="${esc(a.inset || a.visual)}" alt=""></div></div>`;
-  return `<div class="hero art"><div class="ep" aria-hidden="true">${art(e)}</div>${pixels(e.n)}</div>`;
+  const vis = a && (a.scan || a.visual)
+    ? `<div class="vis"><img src="${esc(a.scan || a.visual)}" alt="${esc((a && a.interviewee) || e.name)}" loading="lazy"></div>`
+    : `<div class="vis art"><div class="ep" aria-hidden="true">${art(e)}</div></div>`;
+  let tx;
+  if (a){
+    const ql = (a.qLabel || 'L') + ':', al = (a.aLabel || (a.interviewee || 'A')[0].toUpperCase()) + ':';
+    tx = (a.transcript || []).map(([k, t]) => k === 'h' ? `<h3>Subtitle: ${esc(t)}</h3>` : `<p>${k === 'q' ? ql : al}${esc(t)}</p>`).join('')
+      + (a.sample ? '<p class="note">Sample text: the real interview will replace this.</p>' : '');
+  } else tx = '<p class="soon">Interview coming soon.</p>';
+  tx += '<p class="note">Watch the episode on <a href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">YouTube ↗</a></p>';
+  return `<article class="page">
+    <div class="mh"><span>Behind_the_Shutter</span><span>Episode_#${e.num}</span><span>${esc(e.date)}</span></div>
+    <h1>${esc(e.name)}</h1>
+    <div class="m2">
+      <div><span>Featuring:</span><span>${a && a.featuring ? esc(a.featuring) : '—'}</span></div>
+      <div><span>Location:</span><span>${snake(a && a.location ? a.location : e.name)}</span></div>
+      <div><span>${a ? `Interview with the ${esc(a.role || 'owner')}:` : 'Interview:'}</span><span>${a ? esc(a.interviewee || '') : 'Coming soon'}</span></div>
+    </div>
+    <div class="cols">${vis}<div class="tx">${tx}</div></div>
+  </article>`;
 }
-const metaTop = (e) => `<div class="meta m1"><span>Behind_the_Shutter</span><span>Episode_#${e.num}</span><span>Login.jp</span></div>`;
-function metaMid(e){
-  const a = e.a;
-  return `<div class="meta m2">
-    <div><span>Featuring:</span><span>${a && a.featuring ? esc(a.featuring) : '—'}</span></div>
-    <div><span>Location:</span><span>${snake(a && a.location ? a.location : e.name)}</span></div>
-    <div><span>${a ? `Interview with the ${esc(a.role || 'owner')}:` : 'Interview:'}</span><span>${a ? esc(who(e)) : 'Coming soon'}</span></div></div>`;
-}
-const pageLinside = (e) => `<div class="top2">${metaTop(e)}${metaMid(e)}</div>${hero(e)}`;
-// transcript: ['h', subtitle] | ['q', question] | ['a', answer]; questions start with the interviewer's
-// initial (L: for login.jp), answers with the interviewee's
-function lines(e, list){
-  const a = e.a, ql = (a.qLabel || 'L') + ':', al = (a.aLabel || (who(e)[0] || 'A').toUpperCase()) + ':';
-  return (list || []).map(([k, t]) => k === 'h' ? `<h3>Subtitle: ${esc(t)}</h3>` : `<p class="${k}">${k === 'q' ? ql : al}${esc(t)}</p>`).join('');
-}
-const yt = '<p class="end">Watch the episode on <a href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">YouTube ↗</a></p>';
-function body(e){
-  const a = e.a;
-  if (!a) return `<div class="tx one"><div class="c"><h3>Subtitle: Coming soon</h3><p>The interview from this episode is being transcribed.</p>${yt}</div></div>`;
-  const side = a.transcript_ja && a.transcript_ja.length;
-  return `<div class="tx${side ? '' : ' one'}"><div class="c">${lines(e, a.transcript)}${a.sample ? '<p class="end">Sample text: the real interview will replace this.</p>' : ''}${yt}</div>${side ? `<div class="c side" lang="ja">${lines(e, a.transcript_ja.filter(x => x[0] !== 'h'))}</div>` : ''}</div>`;
-}
-const pageL = (e) => `<div class="pg l"><div class="lp">${pageLinside(e)}</div></div>`;
-const pageR = (e) => `<div class="pg r"><div class="rp"><div class="scroll">${body(e)}</div></div></div>`;
-const pageS = (e) => `<div class="pg solo"><div class="sp scroll">${pageLinside(e)}${body(e)}</div></div>`;
-const BLANK = '<div class="pg"></div>';
 
-// ---------- the catalog ----------
-// Spread mode (wide screens): episode k is the left page pages and right page of spread k.
-// Leaf j carries the right page of episode j on its front and the left page of episode j+1 on its back.
-// Single mode (phones): one leaf per episode.
-let book = null;
-function makeBook(start){
-  main.innerHTML = `<section class="stage" aria-label="Behind the Shutter: interviews">
-    <div class="bar"><span class="lab" id="bCount" aria-live="polite"></span><div class="nav2"><button id="bPrev" aria-label="Previous episode">&lt;</button><button id="bNext" aria-label="Next episode">&gt;</button></div></div>
-    <div class="area"><div class="book" id="book" aria-roledescription="flip book"></div></div>
-  </section>`;
-  const el = document.getElementById('book'), N = eps.length;
-  let mode = '', pw = 0, cur = start, leaves = [], busy = false, turning = null;
+// ---------- the index ----------
+main.innerHTML = `<section class="idx" aria-label="Behind the Shutter: interviews">
+  <div class="ihead"><span>Behind the Shutter<br>Interviews from The Shoten</span><div class="c"><span>login.jp — ${eps.length} episodes</span><h1>BEHIND THE SHUTTER</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
+  <div class="rail" id="rail">${eps.map(e => `<div class="strip${e.a ? '' : ' soon'}" role="link" tabindex="0" data-n="${e.n}" aria-label="EP ${e.num}: ${esc(e.name)}${e.a ? '' : ' (coming soon)'}">
+      <span class="tab" aria-hidden="true"><b>${e.n}</b>${esc(e.name)}</span>
+      <div class="mini" inert aria-hidden="true">${page(e)}</div>
+    </div>`).join('')}<span class="idx-end"></span></div>
+</section>`;
+const rail = document.getElementById('rail');
 
-  function build(){
-    // the catalog sits in the middle of the black page, at a printed page's proportions
-    const area = el.parentElement, cs = getComputedStyle(area);
-    const W = area.clientWidth, H = area.clientHeight - parseFloat(cs.paddingBottom);
-    mode = W < 760 ? 'single' : 'spread';
-    let ph;
-    if (mode === 'spread'){ ph = Math.floor(Math.min(H * .94, (W - 240) / 2 / .72)); pw = Math.floor(ph * .72); }
-    else { pw = W - 24; ph = H; }
-    el.style.width = (mode === 'spread' ? pw * 2 : pw) + 'px'; el.style.height = ph + 'px';
-    let html = '';
-    if (mode === 'spread'){
-      html += `<div class="bpg" style="left:0;width:${pw}px">${pageL(eps[0])}</div>`;
-      html += `<div class="bpg" style="left:${pw}px;width:${pw}px">${pageR(eps[N - 1])}</div>`;
-      for (let j = 0; j < N - 1; j++) html += `<div class="leaf" style="left:${pw}px;width:${pw}px"><div class="face front">${pageR(eps[j])}</div><div class="face back">${pageL(eps[j + 1])}</div></div>`;
-    } else {
-      for (let j = 0; j < N; j++) html += `<div class="leaf" style="left:0;width:${pw}px"><div class="face front">${pageS(eps[j])}</div><div class="face back">${BLANK}</div></div>`;
-    }
-    el.innerHTML = html;
-    leaves = [...el.querySelectorAll('.leaf')];
-    place(true);
-  }
-  const maxPos = () => N - 1;
-  function place(instant){
-    const L = leaves.length;
-    leaves.forEach((lf, j) => {
-      lf.classList.toggle('flat', !!instant);
-      lf.style.transform = j < cur ? 'rotateY(-180deg)' : 'rotateY(0deg)';
-      lf.style.zIndex = j < cur ? j + 1 : L - j + 1;
-      // only the few leaves around the open spread are drawn
-      const near = mode === 'spread' ? (j >= cur - 2 && j <= cur + 1) : (j === cur || j === cur + 1);
-      lf.style.visibility = near || lf === turning ? '' : 'hidden';
-      lf.querySelectorAll('.face').forEach(f => f.style.setProperty('--shade', 0));
-    });
-    if (turning) turning.style.zIndex = L + 5;
-    if (instant) requestAnimationFrame(() => leaves.forEach(lf => lf.classList.remove('flat')));
-    const e = eps[cur];
-    document.getElementById('bCount').textContent = `${cur + 1}/${N} — ${e.name}, ${e.date}`;
-    document.getElementById('bPrev').disabled = cur <= 0;
-    document.getElementById('bNext').disabled = cur >= maxPos();
-    document.title = `${e.name} — Articles — login.jp`;
-    if (location.hash !== `#ep${e.num}`) history.replaceState(null, '', `#ep${e.num}`);
-  }
-  function settle(ms){ busy = true; setTimeout(() => { busy = false; turning = null; place(false); }, ms); }
-  function turn(d){
-    const to = cur + d;
-    if (busy || to < 0 || to > maxPos()) return;
-    turning = leaves[d > 0 ? cur : cur - 1];
-    cur = to; place(false);
-    turning.querySelectorAll('.face').forEach(f => f.animate([{'--shade':0},{'--shade':1},{'--shade':0}], {duration:900}));
-    settle(900);
-  }
-  function go(i){ if (i === cur || busy) return; cur = Math.max(0, Math.min(maxPos(), i)); place(true); }
-
-  // ----- input: drag a page sideways, arrows, buttons, sideways swipe or wheel -----
-  let down = null;
-  el.addEventListener('pointerdown', (ev) => {
-    if (busy || ev.button > 0 || ev.target.closest('a')) return;
-    down = {x: ev.clientX, y: ev.clientY, lf: null, dir: 0, p: 0, id: ev.pointerId};
-  });
-  el.addEventListener('pointermove', (ev) => {
-    if (!down) return;
-    const dx = ev.clientX - down.x;
-    if (!down.lf){
-      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(ev.clientY - down.y) * 1.2) { if (Math.abs(ev.clientY - down.y) > 12) down = null; return; }
-      const dir = dx < 0 ? 1 : -1;
-      if ((dir > 0 && cur >= maxPos()) || (dir < 0 && cur <= 0)) { down = null; return; }
-      down.dir = dir; down.lf = turning = leaves[dir > 0 ? cur : cur - 1];
-      place(false); down.lf.classList.add('flat');
-      try { el.setPointerCapture(down.id); } catch {}
-      el.classList.add('drag');
-    }
-    const p = Math.max(0, Math.min(1, (down.dir > 0 ? -dx : dx) / (pw * 1.1)));
-    down.p = p;
-    down.lf.style.transform = `rotateY(${down.dir > 0 ? -180 * p : -180 + 180 * p}deg)`;
-    down.lf.querySelectorAll('.face').forEach(f => f.style.setProperty('--shade', Math.sin(p * Math.PI).toFixed(3)));
-  });
-  const release = () => {
-    const d = down; down = null;
-    if (!d || !d.lf) return;
-    el.classList.remove('drag');
-    d.lf.classList.remove('flat');
-    d.lf.querySelectorAll('.face').forEach(f => f.style.setProperty('--shade', 0));
-    if (d.p > .25){ cur += d.dir; d.lf.style.transform = d.dir > 0 ? 'rotateY(-180deg)' : 'rotateY(0deg)'; }
-    else d.lf.style.transform = d.dir > 0 ? 'rotateY(0deg)' : 'rotateY(-180deg)';
-    settle(650);
-  };
-  el.addEventListener('pointerup', release);
-  el.addEventListener('pointercancel', release);
-  // the open right page (or the phone page) whose text scrolls
-  const openScroll = () => mode === 'spread'
-    ? (cur < N - 1 ? leaves[cur].querySelector('.front .scroll') : el.querySelectorAll(".bpg")[1].querySelector('.scroll'))
-    : leaves[cur].querySelector('.scroll');
-  let acc = 0, locked = false, idle;
-  el.addEventListener('wheel', (ev) => {
-    const k = ev.deltaMode === 1 ? 16 : 1;
-    if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)){            // sideways swipe: turn the page
-      ev.preventDefault();
-      clearTimeout(idle); idle = setTimeout(() => { acc = 0; locked = false; }, 200);
-      if (locked) return;
-      acc += ev.deltaX * k;
-      if (Math.abs(acc) < 50) return;
-      turn(acc > 0 ? 1 : -1); acc = 0; locked = true;
-      return;
-    }
-    if (ev.target.closest('.scroll')) return;                  // over the text: it scrolls itself
-    const sc = openScroll();                                    // over the left page: scroll the interview
-    if (sc){ ev.preventDefault(); sc.scrollTop += ev.deltaY * k; }
-  }, {passive:false});
-  document.getElementById('bPrev').addEventListener('click', () => turn(-1));
-  document.getElementById('bNext').addEventListener('click', () => turn(1));
-
-  let rt;
-  const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (document.body.contains(el)) build(); }, 150); };
-  addEventListener('resize', onResize);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
-  return { turn, go, destroy(){ removeEventListener('resize', onResize); } };
-}
-addEventListener('keydown', (ev) => {
-  if (!book) return;
-  if (ev.key === 'ArrowRight'){ ev.preventDefault(); book.turn(1); }
-  if (ev.key === 'ArrowLeft'){ ev.preventDefault(); book.turn(-1); }
+// a vertical mouse wheel moves the row sideways
+rail.addEventListener('wheel', (ev) => {
+  if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+  ev.preventDefault();
+  rail.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+}, {passive:false});
+rail.addEventListener('click', (ev) => {
+  const s = ev.target.closest('.strip');
+  if (s) location.hash = 'ep' + String(s.dataset.n).padStart(2, '0');
+});
+rail.addEventListener('keydown', (ev) => {
+  const s = ev.target.closest('.strip');
+  if (s && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); s.click(); }
 });
 
-function route(){
-  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
-  const m = location.hash.match(/^#ep(\d+)$/), i = m ? eps.findIndex(x => x.n === +m[1]) : -1;
-  const start = i >= 0 ? i : Math.max(0, eps.findIndex(x => x.a));
-  if (book) book.go(start); else book = makeBook(start);
+// ---------- opening a page: the strip unfolds to the full page ----------
+let full = null, openN = null;
+const insetsFor = (strip) => {
+  const r = strip.getBoundingClientRect(), hh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 64;
+  return {t: Math.max(0, r.top - hh), r: Math.max(0, innerWidth - r.right), b: Math.max(0, innerHeight - r.bottom), l: Math.max(0, r.left)};
+};
+const setInsets = (el, c) => { for (const k of ['t','r','b','l']) el.style.setProperty('--c' + k, c[k] + 'px'); };
+function open(e, instant){
+  if (openN === e.n) return;
+  if (full) full.remove();
+  const strip = rail.querySelector(`.strip[data-n="${e.n}"]`);
+  strip.scrollIntoView({inline:'nearest', block:'nearest'});
+  full = document.createElement('div');
+  full.className = 'full flat'; full.setAttribute('role', 'dialog'); full.setAttribute('aria-label', `EP ${e.num}: ${e.name}`);
+  full.innerHTML = `<button class="x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>${page(e)}`;
+  setInsets(full, instant ? {t:0,r:0,b:0,l:0} : insetsFor(strip));
+  document.body.appendChild(full);
+  document.body.classList.add('locked');
+  full.querySelector('.x').addEventListener('click', () => { location.hash = ''; });
+  openN = e.n;
+  document.title = `${e.name} — Articles — login.jp`;
+  requestAnimationFrame(() => requestAnimationFrame(() => { full.classList.remove('flat'); setInsets(full, {t:0,r:0,b:0,l:0}); }));
+  full.querySelector('.x').focus({preventScroll:true, focusVisible:false});
 }
-addEventListener('hashchange', () => { if (location.hash !== '#contact') route(); });
+function close(){
+  if (!full) return;
+  const f = full, strip = rail.querySelector(`.strip[data-n="${openN}"]`);
+  full = null; openN = null;
+  document.body.classList.remove('locked');
+  document.title = 'Articles — login.jp';
+  f.scrollTop = 0;
+  setInsets(f, insetsFor(strip));
+  setTimeout(() => f.remove(), 500);
+  strip.focus({preventScroll:true, focusVisible:false});
+}
+addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && full) location.hash = '';
+  if (!full && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ rail.scrollBy({left: ev.key === 'ArrowRight' ? 300 : -300, behavior:'smooth'}); }
+});
+
+function route(first){
+  document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+  const m = location.hash.match(/^#ep(\d+)$/), e = m && eps.find(x => x.n === +m[1]);
+  if (e) open(e, first); else close();
+}
+addEventListener('hashchange', () => { if (location.hash !== '#contact') route(false); });
 const ro = new ResizeObserver(() => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px'));
 ro.observe(document.querySelector('header'));
-route();
+route(true);
 }
 </script>
 </body>
