@@ -20,7 +20,7 @@
 window.ARTICLES = {
   // A project with its own page: `page` points to a standalone HTML page with its own design.
   // It is shown in its strip and when opened, and also works on its own at that address.
-  18: { page: 'projects/suyama/index.html', title: 'Suyama Bunguten' },
+  18: { page: 'projects/suyama/index.html', title: 'Suyama Stationery Shop' },
   32: { page: 'projects/sadogashima/index.html', title: 'Sadogashima' },
 
   36: {
