@@ -16,12 +16,12 @@ a{color:inherit}
 .hero .mark{display:flex;flex-direction:column;align-items:center;gap:20px}
 .hero .enter{color:var(--mute);letter-spacing:.04em}
 .hero:hover .enter,.hero:focus-visible .enter{color:var(--ink)}
-.hero img{display:block;width:clamp(96px,14vw,200px);height:auto;image-rendering:pixelated}
+.hero .ph{max-width:32ch;text-align:center;color:var(--ink)}
 </style>
 </head>
 <body>
 <main>
-  <a class="hero" href="episodes.html"><span class="mark"><img src="images/logo.png" alt="login.jp"><span class="enter">Click to enter</span></span></a>
+  <a class="hero" href="episodes.html" aria-label="login.jp — click to enter"><span class="mark"><span class="ph">(I want to add something funky here to enter the website)</span><span class="enter">Click to enter</span></span></a>
 </main>
 </body>
 </html>
