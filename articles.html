@@ -81,6 +81,7 @@ main{font:400 13px/1.45 var(--sans);text-transform:none}
 .page .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 .page .vis{position:relative;background:#f2f2f0}
 .page .vis img{display:block;width:100%;height:auto}
+.page .vis.ph{aspect-ratio:1;background:#000}
 .page .vis.art{aspect-ratio:3/4;background:none}
 .page .vis.art .ep{position:absolute;left:15%;right:15%;top:50%;aspect-ratio:1;transform:translateY(-50%)}
 .page .vis.art .ep:has(.photo){mix-blend-mode:multiply}
@@ -142,9 +143,8 @@ const snake = (t) => esc(String(t || '').toUpperCase().replace(/\s+/g, '_'));
 // and at full size when the strip is opened, so the preview is always the real page.
 function page(e){
   const a = e.a;
-  const vis = a && (a.scan || a.visual)
-    ? `<div class="vis"><img src="${esc(a.scan || a.visual)}" alt="${esc((a && a.interviewee) || e.name)}" loading="lazy"></div>`
-    : `<div class="vis art"><div class="ep" aria-hidden="true">${art(e)}</div></div>`;
+  // placeholder for now: a black square stands in for every picture (scan, photo or episode circle)
+  const vis = '<div class="vis ph" aria-hidden="true"></div>';
   let tx;
   if (a){
     const ql = (a.qLabel || 'L') + ':', al = (a.aLabel || (a.interviewee || 'A')[0].toUpperCase()) + ':';
