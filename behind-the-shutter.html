@@ -24,6 +24,8 @@ main{display:grid;place-items:center;min-height:calc(100vh - 62px);min-height:ca
 main h1{margin:0 0 10px;font:500 clamp(24px,3.2vw,44px)/1.1 var(--sans)}
 main p{margin:0;color:var(--mute)}
 main .ep{margin-bottom:14px;color:var(--ink)}
+main .back{display:inline-flex;align-items:center;gap:8px;margin-top:28px;height:36px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;color:var(--ink)}
+main .back:hover,main .back:focus-visible{background:var(--ink);color:#fff}
 </style>
 </head>
 <body>
@@ -43,6 +45,7 @@ main .ep{margin-bottom:14px;color:var(--ink)}
     <p class="ep" id="ep">Behind the Shutter</p>
     <h1 id="name">Behind the Shutter</h1>
     <p>Work in progress</p>
+    <a class="back" href="episodes.html"><span aria-hidden="true">←</span>Back to episodes</a>
   </div>
 </main>
 <script src="data/episodes.js"></script>
