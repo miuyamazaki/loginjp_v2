@@ -115,7 +115,7 @@ section{border-bottom:1px solid var(--ink)}
 <script>if (/[?&]preview\b/.test(location.search)) document.body.classList.add('preview'); else if (parent !== window) document.body.classList.add('framed');</script>
 
 <div class="top lbl">
-  <a href="../../articles.html" target="_top">← Projects</a>
+  <a href="../../articles.html" data-projects>← Projects</a>
   <span>Project #18</span>
   <span>Suyama Stationery Shop × Login.jp</span>
 </div>
@@ -172,12 +172,16 @@ section{border-bottom:1px solid var(--ink)}
 </section>
 
 <footer class="end">
-  <div class="links lbl"><a href="../../articles.html" target="_top">← All projects</a><a href="../../episodes.html" target="_top">Episodes</a><span>© 2026 login.jp</span></div>
+  <div class="links lbl"><a href="../../articles.html" data-projects>← All projects</a><span>© 2026 login.jp</span></div>
 </footer>
 
 <script>
 // when this page is opened inside the Projects page, Esc closes it there
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parent !== window) parent.postMessage({loginjp: 'close'}, '*'); });
+// "Projects" links: inside the Projects page, close this page to show all the previews; on its own, go to the Projects page
+document.querySelectorAll('a[data-projects]').forEach(a => a.addEventListener('click', (ev) => {
+  if (parent !== window){ ev.preventDefault(); parent.postMessage({loginjp: 'close'}, '*'); }
+}));
 </script>
 </body>
 </html>

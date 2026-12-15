@@ -84,7 +84,7 @@ img{display:block;max-width:100%;height:auto}
 <script>if (/[?&]preview\b/.test(location.search)) document.body.classList.add('preview'); else if (parent !== window) document.body.classList.add('framed');</script>
 
 <div class="top">
-  <a href="../../articles.html" target="_top"><span class="chip">← Projects</span></a>
+  <a href="../../articles.html" data-projects><span class="chip">← Projects</span></a>
   <span class="chip">Project_#32</span>
 </div>
 
@@ -113,12 +113,16 @@ img{display:block;max-width:100%;height:auto}
 </section>
 
 <footer class="end">
-  <nav><a href="../../articles.html" target="_top"><span class="chip">← All_projects</span></a><a href="../../episodes.html" target="_top"><span class="chip">Episodes</span></a><span class="chip">© 2026 Login.jp</span></nav>
+  <nav><a href="../../articles.html" data-projects><span class="chip">← All_projects</span></a><span class="chip">© 2026 Login.jp</span></nav>
 </footer>
 
 <script>
 // opened inside the Projects page: Esc closes it there
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parent !== window) parent.postMessage({loginjp: 'close'}, '*'); });
+// "Projects" links: inside the Projects page, close this page to show all the previews; on its own, go to the Projects page
+document.querySelectorAll('a[data-projects]').forEach(a => a.addEventListener('click', (ev) => {
+  if (parent !== window){ ev.preventDefault(); parent.postMessage({loginjp: 'close'}, '*'); }
+}));
 </script>
 </body>
 </html>
