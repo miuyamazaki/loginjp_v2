@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suyama Bunguten — Project #18 — login.jp</title>
+<meta name="description" content="Project #18 by login.jp: a T-shirt and campaign shoot made with Suyama Bunguten, a family-run stationery shop. Blue one-colour print on heather grey cotton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Project #18 — Suyama Bunguten.
+   The visual language comes from the shirt itself: one blue ink, printed on heather grey cotton,
+   with pictures built out of the words "Login.jp" repeated like a halftone. */
+:root{
+  --ink:#0b6fbe;          /* the print blue, sampled from the artwork */
+  --ink-soft:#4a7cc0;
+  --cotton:#c9cbcc;       /* heather grey tee */
+  --cotton-lt:#d6d8d9;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --round:'Comfortaa','Arial Rounded MT Bold',Arial,sans-serif;
+  /* "Login.jp" set as a repeating texture, like the print */
+  --words:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='22'><text x='0' y='15' font-family='Comfortaa,Arial' font-size='13' font-weight='700' fill='%230b6fbe'>Login.jp</text></svg>");
+}
+*{box-sizing:border-box}
+html{background:var(--cotton);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 12px/1.55 var(--mono);overflow-x:hidden}
+/* the cotton: a soft heather noise over everything */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.55;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .52 0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+img{display:block;max-width:100%}
+.mult{mix-blend-mode:multiply}
+.lbl{text-transform:uppercase;letter-spacing:.04em}
+
+/* top line */
+.top{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;padding:12px 20px;background:var(--cotton);border-bottom:1px solid var(--ink)}
+.top > :last-child{text-align:right}
+.top a{text-decoration:none}.top a:hover{text-decoration:underline}
+
+/* hero: the title and the portrait */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:calc(100vh - 44px);border-bottom:1px solid var(--ink)}
+.hero .t{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 24px;border-right:1px solid var(--ink);overflow:hidden}
+.hero .t::before{content:"";position:absolute;inset:0;background:var(--words);opacity:.13;pointer-events:none}
+.hero h1{position:relative;margin:0;font:700 clamp(54px,9.4vw,150px)/.86 var(--round);letter-spacing:-.045em;text-transform:lowercase}
+.hero h1 span{display:block}
+.hero .sub{position:relative;display:grid;grid-template-columns:auto 1fr;gap:4px 24px;max-width:460px}
+.hero .sub dt{opacity:.7}
+.hero .sub dd{margin:0}
+.hero .p{position:relative;display:grid;place-items:end center;overflow:hidden}
+.hero .p img{width:min(100%,640px);height:auto}
+.hero .p .no{position:absolute;top:22px;right:20px;font:700 clamp(40px,6vw,96px)/1 var(--round);letter-spacing:-.04em}
+
+/* a running band of the words */
+.band{overflow:hidden;background:var(--ink);color:var(--cotton-lt);border-bottom:1px solid var(--ink);white-space:nowrap}
+.band .run{display:inline-block;padding:9px 0;font:700 18px/1 var(--round);animation:run 38s linear infinite}
+.band .run span{padding-right:.6em}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* sections */
+section{border-bottom:1px solid var(--ink)}
+.head{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--ink)}
+.shoot{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+.shoot figure{margin:0;padding:20px;border-right:1px solid var(--ink)}
+.shoot figure img{width:100%;height:auto;filter:saturate(.92)}
+.shoot figcaption{margin-top:10px}
+.shoot .side{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
+.ph-note{opacity:.65}
+
+.shirt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.shirt .art{padding:28px;border-right:1px solid var(--ink);display:grid;place-items:center;background:var(--cotton-lt)}
+.shirt .art img{width:min(100%,520px);height:auto}
+.shirt .spec{padding:20px;display:flex;flex-direction:column;gap:22px}
+.spec dl{display:grid;grid-template-columns:9em 1fr;gap:0;margin:0;border-top:1px solid var(--ink)}
+.spec dt,.spec dd{margin:0;padding:8px 0;border-bottom:1px solid var(--ink)}
+.spec dd{padding-left:8px}
+.btn{align-self:flex-start;display:inline-block;padding:10px 16px;border:1px solid var(--ink);text-decoration:none;font:700 14px/1 var(--round);background:var(--cotton)}
+.btn:hover{background:var(--ink);color:var(--cotton-lt)}
+
+.video .frame{position:relative;margin:20px;aspect-ratio:16/9;border:1px solid var(--ink);display:grid;place-items:center;overflow:hidden}
+.video .frame::before{content:"";position:absolute;inset:0;background:var(--words);opacity:.22}
+.video .play{position:relative;display:flex;align-items:center;gap:14px;padding:14px 20px;background:var(--cotton);border:1px solid var(--ink);font:700 16px/1 var(--round)}
+.video .play i{width:0;height:0;border-left:14px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent}
+
+.credits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.credits div{padding:14px 20px 40px;border-right:1px solid var(--ink)}
+.credits div:last-child{border-right:0}
+.credits p{margin:0}
+
+.end{position:relative;padding:60px 20px 26px;overflow:hidden}
+.end::before{content:"";position:absolute;inset:0;background:var(--words);opacity:.5;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+.end .word{position:relative;margin:0;font:700 clamp(70px,17vw,260px)/.8 var(--round);letter-spacing:-.06em}
+.end .links{position:relative;display:flex;justify-content:space-between;gap:12px;margin-top:clamp(30px,4.5vw,64px)}
+
+@media(max-width:760px){
+  .top{grid-template-columns:1fr 1fr}.top > :nth-child(2){display:none}
+  .hero,.shoot,.shirt{grid-template-columns:minmax(0,1fr)}
+  .hero{min-height:0}
+  .hero .t,.shoot figure,.shirt .art{border-right:0;border-bottom:1px solid var(--ink)}
+  .hero .t{gap:40px}
+  .credits{grid-template-columns:1fr 1fr}
+  .credits div:nth-child(2){border-right:0}
+}
+/* inside the small preview strip on the Projects page: hold still */
+.preview .band .run{animation:none}
+.preview .top{position:static}
+/* opened inside the Projects page: leave room for its close button */
+.framed .top{padding-right:58px}
+@media (prefers-reduced-motion:reduce){.band .run{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>if (/[?&]preview\b/.test(location.search)) document.body.classList.add('preview'); else if (parent !== window) document.body.classList.add('framed');</script>
+
+<div class="top lbl">
+  <a href="../../articles.html" target="_top">← Projects</a>
+  <span>Project #18</span>
+  <span>Suyama Bunguten × Login.jp</span>
+</div>
+
+<header class="hero">
+  <div class="t">
+    <h1><span>suyama</span><span>bunguten</span></h1>
+    <dl class="sub lbl">
+      <dt>Project</dt><dd>T-shirt + campaign</dd>
+      <dt>With</dt><dd>Suyama Bunguten, stationery shop</dd>
+      <dt>Episode</dt><dd>EP #07 — Jun 2025</dd>
+      <dt>Print</dt><dd>1 colour blue on heather grey</dd>
+    </dl>
+  </div>
+  <div class="p">
+    <span class="no">#18</span>
+    <img class="mult" src="img/portrait.webp" alt="Portrait printed on the shirt, drawn entirely with the words Login.jp" width="1500" height="1359">
+  </div>
+</header>
+
+<div class="band" aria-hidden="true"><div class="run" id="run"></div></div>
+
+<section class="shoot" aria-label="Campaign shoot">
+  <figure>
+    <img src="img/shoot.jpg" alt="Two people wearing the grey shirt with the blue print, inside the crowded stationery shop" width="1800" height="1216" loading="lazy">
+    <figcaption class="lbl">From the campaign shoot, inside the shop</figcaption>
+  </figure>
+  <div class="side">
+    <span class="lbl">01 — The shoot</span>
+    <p class="big">A few lines about the shop and the shoot go here.</p>
+    <p class="ph-note">Placeholder text: replace it with the story of the project.</p>
+  </div>
+</section>
+
+<section class="shirt" aria-label="The shirt">
+  <div class="art"><img class="mult" src="img/shapes.webp" alt="Graphic of scattered stationery shapes, each filled with the words Login.jp" width="1500" height="1233" loading="lazy"></div>
+  <div class="spec">
+    <span class="lbl">02 — The shirt</span>
+    <p class="big">Every picture on it is made of one word, repeated.</p>
+    <dl class="lbl">
+      <dt>Colour</dt><dd>Heather grey</dd>
+      <dt>Print</dt><dd>One colour, blue</dd>
+      <dt>Front</dt><dd>Portrait in Login.jp type</dd>
+      <dt>Details</dt><dd class="ph-note">Fabric, sizes, price</dd>
+    </dl>
+    <a class="btn" href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop ↗</a>
+  </div>
+</section>
+
+<section class="video" aria-label="Campaign video">
+  <div class="head lbl"><span>03 — Campaign video</span><span class="ph-note">Video coming soon</span></div>
+  <div class="frame"><span class="play"><i></i>Campaign video</span></div>
+</section>
+
+<section aria-label="Credits">
+  <div class="head lbl"><span>04 — Credits</span><span class="ph-note">Placeholder</span></div>
+  <div class="credits lbl">
+    <div><p class="ph-note">Role</p><p>Name</p></div>
+    <div><p class="ph-note">Role</p><p>Name</p></div>
+    <div><p class="ph-note">Role</p><p>Name</p></div>
+    <div><p class="ph-note">Thanks</p><p>Suyama Bunguten</p></div>
+  </div>
+</section>
+
+<footer class="end">
+  <p class="word">Login.jp</p>
+  <div class="links lbl"><a href="../../articles.html" target="_top">← All projects</a><a href="../../index.html" target="_top">Episodes</a><span>© 2026 login.jp</span></div>
+</footer>
+
+<script>
+// fill the running band with the word, twice over so it can loop seamlessly
+document.getElementById('run').innerHTML = '<span>Login.jp</span>'.repeat(40);
+// when this page is opened inside the Projects page, Esc closes it there
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parent !== window) parent.postMessage({loginjp: 'close'}, '*'); });
+</script>
+</body>
+</html>

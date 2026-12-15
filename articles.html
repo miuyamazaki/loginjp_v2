@@ -100,6 +100,12 @@ main{font:400 13px/1.45 var(--sans);text-transform:none}
 .full .x svg{width:12px;height:12px}
 .full .page{clear:none}
 body.locked{overflow:hidden}
+/* a project with its own page: it is drawn in a frame, in the strip and when opened */
+.strip .mini .page-frame{position:absolute;left:0;top:0;width:1100px;height:calc(100% / var(--k,.34));border:0;transform:scale(var(--k,.34));transform-origin:0 0;pointer-events:none;background:#fff}
+@media(max-width:700px){.strip .mini .page-frame{--k:.26}}
+.full.has-own{overflow:hidden}
+.full .own{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.full.has-own .x{position:absolute;right:12px;top:7px;margin:0;float:none}
 </style>
 <main id="main"></main>
 
@@ -164,11 +170,11 @@ function page(e){
 }
 
 // ---------- the index ----------
-main.innerHTML = `<section class="idx" aria-label="Behind the Shutter: interviews">
-  <div class="ihead"><span>Behind the Shutter<br>Interviews from The Shoten</span><div class="c"><h1>BEHIND THE SHUTTER</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
+main.innerHTML = `<section class="idx" aria-label="Projects">
+  <div class="ihead"><span>A digital archive</span><div class="c"><h1>PROJECTS</h1></div><span class="r">Scroll sideways<br>Click a page to open it</span></div>
   <div class="rail" id="rail">${eps.map(e => `<div class="strip${e.a ? '' : ' soon'}" role="link" tabindex="0" data-n="${e.n}" aria-label="Project #${e.num}">
       <span class="tab" aria-hidden="true">Project #${e.num}</span>
-      <div class="mini" inert aria-hidden="true">${page(e)}</div>
+      <div class="mini" inert aria-hidden="true">${e.a && e.a.page ? `<iframe class="page-frame" src="${esc(e.a.page)}?preview" tabindex="-1" loading="lazy" title=""></iframe>` : page(e)}</div>
     </div>`).join('')}<span class="idx-end"></span></div>
 </section>`;
 const rail = document.getElementById('rail');
@@ -202,7 +208,8 @@ function open(e, instant){
   strip.scrollIntoView({inline:'nearest', block:'nearest'});
   full = document.createElement('div');
   full.className = 'full flat'; full.setAttribute('role', 'dialog'); full.setAttribute('aria-label', `Project #${e.num}`);
-  full.innerHTML = `<button class="x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>${page(e)}`;
+  full.innerHTML = `<button class="x" aria-label="Close"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.4" fill="none"/></svg></button>${e.a && e.a.page ? `<iframe class="own" src="${esc(e.a.page)}" title="Project #${e.num}"></iframe>` : page(e)}`;
+  if (e.a && e.a.page) full.classList.add('has-own');
   setInsets(full, instant ? {t:0,r:0,b:0,l:0} : insetsFor(strip));
   document.body.appendChild(full);
   document.body.classList.add('locked');
@@ -223,6 +230,8 @@ function close(){
   setTimeout(() => f.remove(), 500);
   strip.focus({preventScroll:true, focusVisible:false});
 }
+// a project's own page (shown in a frame) asks to close with Esc
+addEventListener('message', (ev) => { if (ev.data && ev.data.loginjp === 'close' && full) location.hash = ''; });
 addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && full) location.hash = '';
   if (!full && (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft')){ rail.scrollBy({left: ev.key === 'ArrowRight' ? 300 : -300, behavior:'smooth'}); }

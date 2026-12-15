@@ -1,5 +1,5 @@
 // Behind the Shutter: the interviews shown on articles.html.
-// One entry per episode number. Every episode gets a spread in the catalog;
+// One entry per project (numbered like the episodes). Every episode gets a spread in the catalog;
 // an episode with no entry here shows as "Coming soon".
 //
 //   visual         the big photo on the left page (put the file in images/articles/).
@@ -18,6 +18,10 @@
 // The entry below is SAMPLE text so you can see the layout: replace it with the real interview.
 
 window.ARTICLES = {
+  // A project with its own page: `page` points to a standalone HTML page with its own design.
+  // It is shown in its strip and when opened, and also works on its own at that address.
+  18: { page: 'projects/suyama/index.html', title: 'Suyama Bunguten' },
+
   36: {
     sample: true,
     visual: 'images/articles/ep36.jpg',
