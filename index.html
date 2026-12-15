@@ -268,7 +268,7 @@ function rows(){
 
 function layout(){
   const g = geo(), N = list.length;
-  rail.style.height = `calc(100vh + ${N*STEP}px)`;
+  rail.style.height = `calc(100vh + ${LOOPS*N*STEP}px)`;
   cyl.style.perspective = g.persp + 'px';
   const vh = stage.clientHeight;
   $('tagsList').style.top = (vh/2 - 175*g.k) + 'px';
@@ -277,9 +277,19 @@ function layout(){
   update();
 }
 
+// Endless loop: the rail is LOOPS laps long and scrolling is kept inside the middle lap.
+// Every lap looks the same, so the jump back by one lap is invisible and the carousel never ends.
+const LOOPS = 3;
+const lap = () => list.length * STEP;
+const home = (i = 0) => rail.offsetTop + lap() + i * STEP;
 function pos(){
-  const y = scrollY - rail.offsetTop;
-  return Math.max(0, Math.min(list.length, y / STEP));
+  return Math.max(0, scrollY - rail.offsetTop) / STEP;
+}
+function wrap(){
+  if (view !== 'list' || !list.length || !$('detail').classList.contains('hidden')) return;
+  const L = lap(), y = scrollY - rail.offsetTop;
+  if (y < L * .5) scrollTo({top: scrollY + L, behavior:'instant'});
+  else if (y > L * 2.5 && y <= L * LOOPS) scrollTo({top: scrollY - L, behavior:'instant'});   // past the rail (the footer) is left alone
 }
 
 function update(){
@@ -300,8 +310,10 @@ function update(){
 }
 
 function go(d){
-  const target = Math.max(0, Math.min(list.length, Math.round(pos()) + d));
-  scrollTo({top: rail.offsetTop + target*STEP, behavior:"smooth"});
+  const L = lap();
+  let t = Math.round((scrollY - rail.offsetTop) / STEP) * STEP + d * STEP;
+  if (t < L * .5 || t > L * 2.5){ const s = t < L * .5 ? L : -L; scrollTo({top: scrollY + s, behavior:'instant'}); t += s; }
+  scrollTo({top: rail.offsetTop + t, behavior:'smooth'});
 }
 
 function setView(v){
@@ -313,7 +325,7 @@ function setView(v){
   $('release').classList.toggle('hidden', v !== 'release');
   document.querySelectorAll('.switch [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
   scrollTo({top:0, behavior:'instant'});
-  if (v === 'list') layout();
+  if (v === 'list'){ layout(); scrollTo({top: home(), behavior:'instant'}); }
   if (v === 'release') release.start(); else release.stop();
 }
 
@@ -360,14 +372,14 @@ function close(){
   $('detail').classList.add('hidden');
   document.body.style.overflow = '';
   // Land the carousel on the episode the reader stopped at
-  if (view === 'list' && list.length) scrollTo({top: rail.offsetTop + cur*STEP, behavior:'instant'});
+  if (view === 'list' && list.length) scrollTo({top: home(cur), behavior:'instant'});
   if (lastFocus && document.contains(lastFocus) && lastFocus.closest('#rows')) lastFocus.focus({preventScroll:true});
   else { const t = tiles[cur]; if (t) t.focus({preventScroll:true}); }
 }
 
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
-  if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top:0, behavior:'instant'}); return; }
+  if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
   if (tile){ open(list[+tile.dataset.i]); return; }
   const row = ev.target.closest('#rows a[data-i]');
@@ -419,7 +431,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'ArrowRight'){ ev.preventDefault(); go(1); }
   if (ev.key === 'ArrowLeft'){ ev.preventDefault(); go(-1); }
 });
-addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
+addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { wrap(); update(); }); } }, {passive:true});
 const ro = new ResizeObserver(() => layout());
 ro.observe(stage);
 
@@ -550,6 +562,8 @@ const release = (() => {
 
 renderTags();
 renderList();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo({top: home(), behavior:'instant'});
 }
 </script>
 </body>
