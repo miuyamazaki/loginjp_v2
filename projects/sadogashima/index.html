@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sadogashima — Project #32 — login.jp</title>
+<meta name="description" content="Project #32 by login.jp: a series of DJ sets filmed around Sadogashima (Sado Island), Niigata, with NOTHING and FULLHOUSE.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Noto+Serif+JP:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Project #32 — Sadogashima.
+   The visual language comes from the series posters: film photographs, small labels typed in
+   white boxes with underscores for spaces, 佐渡島 set vertically in yellow with a few pixel squares,
+   and a dot-matrix wordmark line along the bottom. */
+:root{
+  --paper:#ecebe6;
+  --ink:#111;
+  --yellow:#f6d531;      /* the kanji yellow on the posters */
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --dot:'Doto','IBM Plex Mono',monospace;
+  --jp:'Noto Serif JP','Hiragino Mincho ProN',serif;
+}
+*{box-sizing:border-box}
+html{background:var(--paper);scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font:400 13px/1.5 var(--mono);overflow-x:hidden}
+/* a little film grain */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.35;
+  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4 0 0 0 0 .4 0 0 0 0 .38 0 0 0 .5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+
+/* the typed label in a white box, as on the posters */
+.chip{display:inline-block;background:#fff;color:var(--ink);padding:1px 7px 0;font:400 clamp(12px,1.05vw,15px)/1.45 var(--mono);text-transform:uppercase;letter-spacing:.02em}
+.chip.keep{text-transform:none}
+.chips{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+
+/* pixel squares, like the posters' mark */
+.px{display:grid;grid-template-columns:repeat(3,var(--q,12px));grid-auto-rows:var(--q,12px)}
+.px i{display:block}.px i.on{background:var(--yellow)}
+
+/* top line */
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--ink)}
+.top a{text-decoration:none}.top a:hover .chip{background:var(--yellow)}
+
+/* hero: the poster layout, as a page */
+.hero{position:relative;min-height:calc(100vh - 46px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:0 20px;padding:clamp(28px,7vh,90px) clamp(16px,4vw,76px) 22px;border-bottom:1px solid var(--ink);overflow:hidden}
+.hero .c2{justify-self:start}
+.hero .c3{justify-self:end}
+.hero .kanji{grid-column:1;grid-row:2;align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:40px}
+.hero .kanji b{writing-mode:vertical-rl;font:500 clamp(70px,10.5vw,170px)/1 var(--jp);color:var(--yellow);letter-spacing:-.02em;-webkit-text-stroke:.5px rgba(0,0,0,.06)}
+.hero h1{grid-column:2 / 4;grid-row:2;align-self:end;margin:0;text-align:right;font:900 clamp(56px,10vw,170px)/.82 var(--dot);letter-spacing:-.02em;text-transform:uppercase}
+.hero .bar{grid-column:1 / 4;grid-row:3;display:flex;justify-content:flex-end;align-items:center;gap:clamp(14px,2vw,30px);margin-top:28px;font:900 clamp(18px,2vw,30px)/1 var(--dot);text-transform:uppercase}
+.hero .bar span + span{padding-left:clamp(14px,2vw,30px);border-left:1px solid var(--ink)}
+
+/* the posters, one after another, sideways */
+.sets{border-bottom:1px solid var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ink)}
+.row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.row figure{flex:0 0 min(78vw,1100px);margin:0;scroll-snap-align:center}
+.row figure img{width:100%;aspect-ratio:10/7;object-fit:cover;background:#ddd}
+.row figcaption{display:flex;gap:6px;margin-top:8px}
+
+/* the list of sets */
+.list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.list div{padding:16px 16px 60px;border-right:1px solid var(--ink)}
+.list div:last-child{border-right:0}
+.list .n{font:900 clamp(40px,5vw,84px)/1 var(--dot);margin:0 0 14px}
+.muted{opacity:.55}
+
+/* text + video */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border-bottom:1px solid var(--ink)}
+.story .l{padding:16px;border-right:1px solid var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:30px}
+.story .l .chip{align-self:flex-start}
+.story .l p{margin:0;font:500 clamp(16px,1.6vw,22px)/1.35 var(--mono)}
+.story .v{position:relative;margin:16px;aspect-ratio:16/9;background:#1a1a19;display:grid;place-items:center;color:#fff;overflow:hidden}
+.story .v .kj{position:absolute;left:18px;bottom:14px;writing-mode:vertical-rl;font:500 64px/1 var(--jp);color:var(--yellow)}
+.story .v .play{display:flex;align-items:center;gap:12px;font:900 22px/1 var(--dot);text-transform:uppercase}
+.story .v .play i{width:0;height:0;border-left:15px solid var(--yellow);border-top:10px solid transparent;border-bottom:10px solid transparent}
+
+/* end */
+.end{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:40px 16px 20px}
+.end .big{font:900 clamp(38px,8vw,130px)/.85 var(--dot);text-transform:uppercase;margin:0}
+.end nav{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.end a{text-decoration:none}.end a:hover .chip{background:var(--yellow)}
+
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr 1fr;row-gap:10px}
+  .hero .c3{grid-column:2;justify-self:end}
+  .hero .c2{grid-column:1 / 3;grid-row:2;justify-self:start}
+  .hero .kanji{grid-row:3}
+  .hero h1{grid-column:1 / 3;grid-row:4;text-align:left;margin-top:20px}
+  .hero .bar{grid-row:5;justify-content:flex-start;flex-wrap:wrap}
+  .story{grid-template-columns:1fr}.story .l{border-right:0;border-bottom:1px solid var(--ink)}
+  .list{grid-template-columns:1fr 1fr}.list div:nth-child(2){border-right:0}.list div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+  .end{flex-direction:column;align-items:flex-start}.end nav{align-items:flex-start}
+}
+.preview .top{position:static}
+.framed .top{padding-right:58px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<script>if (/[?&]preview\b/.test(location.search)) document.body.classList.add('preview'); else if (parent !== window) document.body.classList.add('framed');</script>
+
+<div class="top">
+  <a href="../../articles.html" target="_top"><span class="chip">← Projects</span></a>
+  <span class="chip">Project_#32</span>
+</div>
+
+<header class="hero">
+  <div class="chips c1"><span class="chip">Nothing</span><span class="chip">Sadogashima_Niigata</span></div>
+  <div class="chips c2"><span class="chip">#01–#04</span><span class="chip">Four_sets_</span></div>
+  <div class="chips c3"><span class="chip">By</span><span class="chip">Login.jp_</span></div>
+  <div class="kanji" aria-hidden="true">
+    <div class="px" style="--q:clamp(10px,1vw,16px)"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <b>佐渡島</b>
+  </div>
+  <h1>Sado<br>gashima</h1>
+  <div class="bar" aria-label="With FULLHOUSE, NOTHING and login.jp"><span>Fullhouse</span><span>Nothing</span><span>Login.jp</span></div>
+</header>
+
+<section class="sets" aria-label="The sets">
+  <div class="head"><span class="chip">Sets_</span><span class="chip muted">Scroll sideways →</span></div>
+  <div class="row">
+    <figure><img src="img/set02.jpg" alt="Set #02: three DJs playing on a grassy hill under a rock peak, a wooden torii gate beside them" width="1800" height="1260"><figcaption><span class="chip">#02</span><span class="chip keep">YUVIE_ISSA_kengotaki_</span></figcaption></figure>
+    <figure><img src="img/set03.jpg" alt="Set #03: two DJs playing inside a fish market hall, blue crates and ice on the wet floor" width="1800" height="1260" loading="lazy"><figcaption><span class="chip">#03</span><span class="chip keep">SAMO_r1ku_</span></figcaption></figure>
+    <figure><img src="img/set04.jpg" alt="Set #04: a group laughing around the decks in front of a harvested rice field and the sea" width="1800" height="1261" loading="lazy"><figcaption><span class="chip">#04</span><span class="chip">Fullhouse_</span></figcaption></figure>
+  </div>
+</section>
+
+<section aria-label="List of sets">
+  <div class="list">
+    <div><p class="n">#01</p><span class="chip muted">To_be_added_</span></div>
+    <div><p class="n">#02</p><span class="chip keep">YUVIE_ISSA_kengotaki_</span></div>
+    <div><p class="n">#03</p><span class="chip keep">SAMO_r1ku_</span></div>
+    <div><p class="n">#04</p><span class="chip">Fullhouse_</span></div>
+  </div>
+</section>
+
+<section class="story" aria-label="About the project">
+  <div class="l">
+    <span class="chip">About_</span>
+    <p>A few lines about the trip to Sado and the collaboration go here.</p>
+    <span class="muted">Placeholder text: replace it with the story of the project.</span>
+  </div>
+  <div class="v"><span class="kj" aria-hidden="true">佐渡</span><span class="play"><i></i>Video coming soon</span></div>
+</section>
+
+<footer class="end">
+  <p class="big">佐渡島<br>Sadogashima</p>
+  <nav><a href="../../articles.html" target="_top"><span class="chip">← All_projects</span></a><a href="../../index.html" target="_top"><span class="chip">Episodes</span></a><span class="chip">© 2026 Login.jp</span></nav>
+</footer>
+
+<script>
+// opened inside the Projects page: Esc closes it there
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && parent !== window) parent.postMessage({loginjp: 'close'}, '*'); });
+</script>
+</body>
+</html>

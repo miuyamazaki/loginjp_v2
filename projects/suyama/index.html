@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suyama Bunguten — Project #18 — login.jp</title>
 <meta name="description" content="Project #18 by login.jp: a T-shirt and campaign shoot made with Suyama Bunguten, a family-run stationery shop. Blue one-colour print on heather grey cotton.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* Project #18 — Suyama Bunguten.
    The visual language comes from the shirt itself: one blue ink, printed on heather grey cotton,
@@ -16,10 +14,11 @@
   --ink-soft:#4a7cc0;
   --cotton:#c9cbcc;       /* heather grey tee */
   --cotton-lt:#d6d8d9;
-  --mono:'IBM Plex Mono',ui-monospace,monospace;
-  --round:'Comfortaa','Arial Rounded MT Bold',Arial,sans-serif;
+  /* this page uses Arial only */
+  --mono:Arial,Helvetica,sans-serif;
+  --round:Arial,Helvetica,sans-serif;
   /* "Login.jp" set as a repeating texture, like the print */
-  --words:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='22'><text x='0' y='15' font-family='Comfortaa,Arial' font-size='13' font-weight='700' fill='%230b6fbe'>Login.jp</text></svg>");
+  --words:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='22'><text x='0' y='15' font-family='Arial,Helvetica' font-size='13' font-weight='700' fill='%230b6fbe'>Login.jp</text></svg>");
 }
 *{box-sizing:border-box}
 html{background:var(--cotton);scroll-behavior:smooth}
@@ -66,6 +65,8 @@ section{border-bottom:1px solid var(--ink)}
 .shoot .side{padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .big{font:600 clamp(20px,2.2vw,30px)/1.15 var(--round);letter-spacing:-.02em;margin:0}
 .ph-note{opacity:.65}
+.tee{text-transform:uppercase;letter-spacing:-.01em}
+.story{margin:0;max-width:34em;font:400 15px/1.5 var(--mono)}
 
 .shirt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .shirt .art{padding:28px;border-right:1px solid var(--ink);display:grid;place-items:center;background:var(--cotton-lt)}
@@ -152,7 +153,8 @@ section{border-bottom:1px solid var(--ink)}
   <div class="art"><img class="mult" src="img/shapes.webp" alt="Graphic of scattered stationery shapes, each filled with the words Login.jp" width="1500" height="1233" loading="lazy"></div>
   <div class="spec">
     <span class="lbl">02 — The shirt</span>
-    <p class="big">Every picture on it is made of one word, repeated.</p>
+    <h2 class="big tee">Suyama Stationery Shop Tee</h2>
+    <p class="story">An archive is a collection of snapshots of what was. From Shoten 006 is the Suyama tee, capturing one such key memory in our archive. Amid fading scenery and changing stores, the careful gaze of Suyama-san and his beloved stationery are framed here, for our community to carry forward, worn.</p>
     <dl class="lbl">
       <dt>Colour</dt><dd>Heather grey</dd>
       <dt>Print</dt><dd>One colour, blue</dd>
