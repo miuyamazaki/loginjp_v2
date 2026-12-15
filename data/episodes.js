@@ -6,7 +6,7 @@ const EPS = [
   [30,'Ōnogame','July 2026'],[29,'Sadogashima Rice Field','July 2026'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
   [24,'Daishichi Shuzo','Mar 2026'],[23,'Daishichi Shuzo','Mar 2026'],[22,'Kamado','Mar 2026'],[21,'Hinoya','Feb 2026'],[20,'Tori Sei','Feb 2026'],[19,'Mitakaya Yakiimo','Jan 2026'],
   [18,'Tsukuba Circuit','Nov 2025'],[17,'Record Ongaku Tokoya Seki','Dec 2025'],[16,'Namidabashi Oshimaya','Dec 2025'],[15,'Nakamura Katsuji','Nov 2025'],[14,'Tambo','Oct 2025'],[13,'Negizen','Oct 2025'],
-  [12,'Shuren Kyudo','Sep 2025'],[11,'R32 Skyline','Aug 2025'],[10,'Tea Ceremony','Aug 2025'],[9,'Shinohara Furin Honpo','Jul 2025'],[8,'Isuzu Sports','Jun 2025'],[7,'Suyama Bunguten','Jun 2025'],
+  [12,'Shuren Kyudo','Sep 2025'],[11,'R32 Skyline','Aug 2025'],[10,'Tea Ceremony','Aug 2025'],[9,'Shinohara Furin Honpo','Jul 2025'],[8,'Isuzu Sports','Jun 2025'],[7,'Suyama Stationery Shop','Jun 2025'],
   [6,'Katoya','May 2025'],[5,'Katoya','May 2025'],[4,'Yamamoto Shoten','Apr 2025'],[3,'Coffee Lawn','Apr 2025'],[2,'Greenhouse Machida','Mar 2025'],[1,'Uoyou','Feb 2025']
 ];
 // Genre per episode number. PLACEHOLDER assignments: replace with each episode's real genre.
