@@ -1,4 +1,4 @@
-// Shared episode data for index.html and articles.html.
+// Shared episode data for episodes.html and articles.html.
 // Add a new episode at the top of EPS: [number, 'Shop name', 'Mon YYYY'].
 window.LOGINJP = (() => {
 const EPS = [
