@@ -57,7 +57,7 @@ img{display:block;max-width:100%}
 /* sections */
 section{border-bottom:1px solid var(--ink)}
 .head{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid var(--ink)}
-.shoot img{display:block;width:100%;height:auto}
+.shoot img,.bleed img{display:block;width:100%;height:auto}
 .shoot img{filter:saturate(.92)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .pair img{display:block;width:100%;height:auto}
@@ -157,9 +157,18 @@ section{border-bottom:1px solid var(--ink)}
   </div>
 </section>
 
+<section class="pair" aria-label="The shirt, front and back">
+  <img src="img/tee-front.jpg" alt="Front of the grey shirt laid flat, with the blue portrait print" width="1500" height="1500" loading="lazy">
+  <img src="img/tee-back.jpg" alt="Back of the grey shirt laid flat, with scattered blue stationery shapes" width="1500" height="1500" loading="lazy">
+</section>
+
 <section class="pair" aria-label="Studio shoot">
   <img src="img/studio-logo.jpg" alt="Two people in plain tees, one black and one white, each with a small Login.jp mark on the chest, against a white studio wall" width="1600" height="2000" loading="lazy">
   <img src="img/studio-trio.jpg" alt="Three people in the grey shirt with the blue print in a white studio, one walking, one standing, one sitting on the floor" width="1600" height="2000" loading="lazy">
+</section>
+
+<section class="bleed" aria-label="On the street">
+  <img src="img/street.jpg" alt="Two people in the grey shirts laughing in front of a shop shutter, a passer-by blurred in the foreground" width="2000" height="1334" loading="lazy">
 </section>
 
 <section class="video" aria-label="Campaign video">
