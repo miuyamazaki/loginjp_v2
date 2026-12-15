@@ -19,8 +19,8 @@ header nav{display:flex;gap:16px}
 header nav a{text-decoration:none;color:var(--mute)}
 header nav a:hover,header nav a:focus-visible{color:var(--ink)}
 header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-header{justify-content:flex-start;column-gap:40px}header .side{flex:0 0 auto}
-@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-start}}
+header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
+@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-end}}
 main{display:grid;place-items:center;min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding:24px;text-align:center}
 main p{margin:0;color:var(--mute)}
 </style>

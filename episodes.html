@@ -36,8 +36,8 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 .switch .track{position:relative;width:30px;height:18px;min-height:0;padding:0;margin:0 4px;border-radius:9px;background:#efefef}
 .knob{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:var(--ink);transition:left .2s}
 .is-release .knob{left:17px}
-header{justify-content:flex-start;column-gap:40px}header .side{flex:0 0 auto}
-@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-start}}
+header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
+@media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-end}}
 </style>
 <header>
   <div class="side"><a class="logo" href="index.html" aria-label="login.jp home"><img src="images/logo.png" alt="login.jp"></a></div>
