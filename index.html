@@ -448,7 +448,7 @@ const release = (() => {
     balls = list.map((e,i) => {
       const c = i % cols, r = Math.floor(i / cols), el = els[i];
       el.style.width = el.style.height = d + 'px';
-      return {e, el, x: x0 + c * (d + gap), y: y0 + r * (d + gap), vx: 0, vy: 0, a: 0, wait: .45 + (rowsN - r) * .06 + Math.random() * .25};
+      return {e, el, x: x0 + c * (d + gap), y: y0 + r * (d + gap), vx: (Math.random() - .5) * 160, vy: 0, a: 0, wait: Math.random() * .04};   // falls the moment Release is switched on
     });
     $('emptyRelease').classList.toggle('hidden', list.length > 0);
     if (calm.matches){ balls.forEach(b => b.wait = 0); for (let k = 0; k < 600; k++) step(1/120); }
