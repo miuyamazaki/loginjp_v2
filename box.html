@@ -63,7 +63,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .rail{position:relative;margin-top:-64px}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 /* the index as a room: you stand inside a white box tiled with the episodes, and scrolling turns you around */
-.view3d{position:absolute;inset:0;perspective:var(--persp,430px);overflow:hidden}
+.view3d{position:absolute;inset:0;perspective:var(--persp,430px);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.view3d.drag,.view3d.drag .tile{cursor:grabbing}
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
 .cyl{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .cyl .tile{backface-visibility:hidden;cursor:pointer}
@@ -259,7 +260,7 @@ function placeSlots(N, g){
     const n = Math.min(per, N - out.length);
     for (const col of cols(n)) out.push(Object.assign(wallPos(w, col, ROWS[w][col], g), {w, col}));
   }
-  out.forEach(o => { o.th = (Math.atan2(o.x, -o.z) * 180 / Math.PI + 360) % 360; });
+  out.forEach(o => { o.th = (Math.atan2(-o.x, -o.z) * 180 / Math.PI + 360) % 360; });
   out.sort((a,b) => a.th - b.th);
   echoes = [];
   const used = new Set(out.map(o => o.w + ':' + o.col + ':' + ROWS[o.w][o.col]));
@@ -307,7 +308,7 @@ function rows(){
 
 function layout(){
   const g = geo(), N = list.length;
-  rail.style.height = `calc(100vh + ${LOOPS*N*STEP}px)`;
+  rail.style.height = '100vh';   // no scrolling down the page here: the wheel and dragging turn you round the room
   const vh = stage.clientHeight;
   $('toolsList').style.top = (document.querySelector('header').offsetHeight + 16) + 'px';
   $('bar').style.top = (vh - $('bar').offsetHeight - 36) + 'px';
@@ -325,47 +326,88 @@ function layout(){
 // Every lap looks the same, so the jump back by one lap is invisible and the carousel never ends.
 const LOOPS = 3;
 const lap = () => list.length * STEP;
-const home = (i = 0) => rail.offsetTop + lap() + i * STEP;
+const home = () => 0;
 function pos(){
   return Math.max(0, scrollY - rail.offsetTop) / STEP;
 }
 function wrap(){
+  return;
   if (view !== 'list' || !list.length || !$('detail').classList.contains('hidden')) return;
   const L = lap(), y = scrollY - rail.offsetTop;
   if (y < L * .5) scrollTo({top: scrollY + L, behavior:'instant'});
   else if (y > L * 2.5 && y <= L * LOOPS) scrollTo({top: scrollY - L, behavior:'instant'});   // past the rail (the footer) is left alone
 }
 
+// Free look: the camera turns any way you like. Scroll or drag to turn, drag up and down to look at the
+// ceiling and floor. The episode nearest the middle of the view is the one in focus.
+const cam = {yaw:0, pitch:0, ty:0, tp:0};
+let focusI = 0;
+const D2R = Math.PI / 180;
+function toCam(x, y, z, cy, sy, cp, sp){
+  const xr = x * cy - z * sy, zr = x * sy + z * cy;          // turn
+  return [xr, y * cp - zr * sp, y * sp + zr * cp];           // then tilt
+}
 function update(){
   ticking = false;
   if (view !== 'list' || !list.length) return;
-  const g = geo(), p = pos(), N = list.length;
+  const g = geo(), N = list.length;
   if (slots.length !== N) return;
-  const yaw = yawAt(p), r = yaw * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
-  cyl.style.transform = `translateZ(${g.P}px) rotateY(${(-yaw).toFixed(2)}deg)`;   // stand in the middle of the room, facing the episode in focus
+  const cy = Math.cos(cam.yaw * D2R), sy = Math.sin(cam.yaw * D2R), cp = Math.cos(cam.pitch * D2R), sp = Math.sin(cam.pitch * D2R);
+  cyl.style.transform = `translateZ(${g.P}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
+  const front = (x, y, z) => toCam(x, y, z, cy, sy, cp, sp)[2] < -g.c * .6;   // tiles behind you are hidden
   cyl.querySelectorAll('.echo').forEach(t => {
-    t.style.visibility = t.dataset.flat || (+t.dataset.x * sn + +t.dataset.z * cs) < -g.c * .6 ? 'visible' : 'hidden';
+    const m = t.style.transform.match(/-?[\d.]+(?=px)/g).map(Number);
+    t.style.visibility = front(m[0], m[1], m[2]) ? 'visible' : 'hidden';
   });
+  let best = -2;
+  slots.forEach((o, i) => { const c = Math.cos((o.th - cam.yaw) * D2R); if (c > best){ best = c; focusI = i; } });   // the episode in the direction you face
   tiles.forEach((t,i) => {
     const o = slots[i];
-    let k = ((i - p) % N + N) % N; if (k >= N / 2) k -= N;
-    const zr = o.x * sn + o.z * cs;                               // how far in front of you, once turned
-    const show = zr < -g.c * .6;
+    let k = ((i - focusI) % N + N) % N; if (k >= N / 2) k -= N;
+    const show = front(o.x, o.y, o.z);
     t.style.transform = `translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}`;
     t.style.visibility = show ? 'visible' : 'hidden';
     t.style.pointerEvents = show ? 'auto' : 'none';
-    t.dataset.k = k.toFixed(2);
-    t.tabIndex = Math.abs(k) < .5 ? 0 : -1;
+    t.dataset.k = k;
+    t.tabIndex = k === 0 ? 0 : -1;
   });
-  const f = list[Math.round(p) % list.length];
+  const f = list[focusI];
   $('focus').textContent = `EP #${f.num} — ${f.name}`;
 }
-
-function go(d){
-  const L = lap();
-  let t = Math.round((scrollY - rail.offsetTop) / STEP) * STEP + d * STEP;
-  if (t < L * .5 || t > L * 2.5){ const s = t < L * .5 ? L : -L; scrollTo({top: scrollY + s, behavior:'instant'}); t += s; }
-  scrollTo({top: rail.offsetTop + t, behavior:'smooth'});
+function pos(){ return focusI; }
+// turn to face episode i: the nearest way round, tilting to its height
+function face(i){
+  const o = slots[i]; if (!o) return;
+  let d = ((o.th - cam.ty) % 360 + 540) % 360 - 180;
+  cam.ty += d;
+  cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
+}
+function go(d){ const N = slots.length; if (N) face(((focusI + d) % N + N) % N); }
+(function loop(){
+  const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch;
+  if (Math.abs(dy) > .01 || Math.abs(dp) > .01){ cam.yaw += dy * .14; cam.pitch += dp * .14; update(); }
+  requestAnimationFrame(loop);
+})();
+stage.addEventListener('wheel', (ev) => {
+  if (view !== 'list' || !$('detail').classList.contains('hidden')) return;
+  ev.preventDefault();
+  cam.ty += (ev.deltaY + ev.deltaX) * .12;
+}, {passive:false});
+{
+  let drag = null, dragged = false;
+  const v3 = $('view3d');
+  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list') return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
+  addEventListener('pointermove', (ev) => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) < 5) return;
+    dragged = true; v3.classList.add('drag');
+    const s = 90 / geo().P * .9;                                   // degrees per pixel
+    cam.ty = drag.yaw - dx * s;
+    cam.tp = Math.max(-80, Math.min(80, drag.pitch + dy * s));
+  });
+  addEventListener('pointerup', () => { drag = null; v3.classList.remove('drag'); });
+  addEventListener('click', (ev) => { if (dragged){ dragged = false; ev.stopPropagation(); ev.preventDefault(); } }, true);   // a drag is not a click
 }
 
 function setView(v){
@@ -425,7 +467,7 @@ function close(){
   $('detail').classList.add('hidden');
   document.body.style.overflow = '';
   // Land the carousel on the episode the reader stopped at
-  if (view === 'list' && list.length) scrollTo({top: home(cur), behavior:'instant'});
+  if (view === 'list' && list.length) face(cur);
   if (lastFocus && document.contains(lastFocus) && lastFocus.closest('#rows')) lastFocus.focus({preventScroll:true});
   else { const t = tiles[cur]; if (t) t.focus({preventScroll:true}); }
 }
