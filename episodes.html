@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Shoten — login.jp</title>
-<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll an endless diagonal stack of episode cards, the one in focus pulled out in the middle, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
+<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll an endless diagonal stack of round episode tiles, the one in focus pulled out in the middle, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -64,8 +64,9 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .cyl{position:absolute;inset:0}
 /* the index: a diagonal stack of cards, the episode in focus pulled out in the middle */
-.cyl .tile .disc{border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}   /* a hairline so stacked sheets read apart */
-.cyl .tile .photo{background-color:#f1f1f1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);background-size:contain;background-origin:content-box;padding:9%}
+.cyl .tile .disc{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}   /* a hairline so stacked circles read apart */
+.cyl .tile .photo{background-color:transparent;background-size:contain}
+.cyl .tile:has(.photo){mix-blend-mode:multiply}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:#fff center/cover no-repeat}
