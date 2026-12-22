@@ -15,6 +15,14 @@ body{margin:0;background:#fff;color:var(--ink);font:11px/1.5 var(--mono);text-tr
 a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;text-transform:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .hidden{display:none!important}
+.detail.fadein{animation:dIn .35s ease both}
+.detail.fadeout{animation:dOut .28s ease both}
+@keyframes dIn{from{opacity:0}to{opacity:1}}
+@keyframes dOut{from{opacity:1}to{opacity:0}}
+.stage.zoomed .tools,.stage.zoomed .bar{opacity:0;transition:opacity .3s}
+.stage .tools,.stage .bar{transition:opacity .3s}
+.detail .slide .disc{border-radius:0}   /* square, like the tiles in the room, so the zoom hands over seamlessly */
+.detail .slide .photo{background-color:#f1f1f1;background-size:contain}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -340,7 +348,7 @@ function wrap(){
 
 // Free look: the camera turns any way you like. Scroll or drag to turn, drag up and down to look at the
 // ceiling and floor. The episode nearest the middle of the view is the one in focus.
-const cam = {yaw:0, pitch:0, ty:0, tp:0};
+const cam = {yaw:0, pitch:0, ty:0, tp:0, ox:0, oy:0, oz:0, tx:0, tyy:0, tz:0};   // o*: how far the camera has moved in towards a tile
 let focusI = 0;
 const D2R = Math.PI / 180;
 function toCam(x, y, z, cy, sy, cp, sp){
@@ -353,7 +361,7 @@ function update(){
   const g = geo(), N = list.length;
   if (slots.length !== N) return;
   const cy = Math.cos(cam.yaw * D2R), sy = Math.sin(cam.yaw * D2R), cp = Math.cos(cam.pitch * D2R), sp = Math.sin(cam.pitch * D2R);
-  cyl.style.transform = `translateZ(${g.P}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
+  cyl.style.transform = `translate3d(${cam.ox.toFixed(1)}px,${cam.oy.toFixed(1)}px,${(g.P + cam.oz).toFixed(1)}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
   const front = (x, y, z) => toCam(x, y, z, cy, sy, cp, sp)[2] < -g.c * .6;   // tiles behind you are hidden
   cyl.querySelectorAll('.echo').forEach(t => {
     const m = t.style.transform.match(/-?[\d.]+(?=px)/g).map(Number);
@@ -383,20 +391,60 @@ function face(i){
   cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
 }
 function go(d){ const N = slots.length; if (N) face(((focusI + d) % N + N) % N); }
-(function loop(){
-  const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch;
-  if (Math.abs(dy) > .01 || Math.abs(dp) > .01){ cam.yaw += dy * .14; cam.pitch += dp * .14; update(); }
+let lastT = performance.now();
+(function loop(now = performance.now()){
+  const a = 1 - Math.exp(-Math.min(64, now - lastT) / 110); lastT = now;   // time-based easing: the same speed on any screen
+  const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch, dx = cam.tx - cam.ox, dv = cam.tyy - cam.oy, dz = cam.tz - cam.oz;
+  if (Math.abs(dy) > .01 || Math.abs(dp) > .01 || Math.abs(dx) + Math.abs(dv) + Math.abs(dz) > .1){
+    cam.yaw += dy * a; cam.pitch += dp * a; cam.ox += dx * a; cam.oy += dv * a; cam.oz += dz * a; update();
+  }
   requestAnimationFrame(loop);
 })();
+// Opening an episode flies the camera into its tile until the tile sits exactly where the big image of the
+// info view will be, then the info view fades in over it. Closing fades it out and flies back out.
+let zooming = false;
+function zoomTarget(i){
+  const o = slots[i], g = geo(), d = $('detail');
+  d.style.visibility = 'hidden'; d.classList.remove('hidden');
+  buildTrack(); show(i, true);
+  const r = track().children[i].getBoundingClientRect();
+  d.classList.add('hidden'); d.style.visibility = '';
+  const sz = g.c * .97, dist = sz * g.P / r.width;                // how far away the tile must be to look that big
+  const sx = r.left + r.width / 2 - stage.clientWidth / 2, sy = r.top + r.height / 2 - stage.clientHeight / 2;
+  // face the tile's wall square on (so the tile is not seen at an angle), then slide the camera to it
+  const wc = [[0,-1],[1,0],[0,1],[-1,0]][o.w];
+  const yawN = Math.atan2(-wc[0], -wc[1]) / D2R, yaw = cam.ty + ((((yawN - cam.ty) % 360) + 540) % 360 - 180);
+  const [xc, yc, zc] = toCam(o.x, o.y, o.z, Math.cos(yaw * D2R), Math.sin(yaw * D2R), 1, 0);
+  return {yaw, pitch: 0, x: sx * dist / g.P - xc, y: sy * dist / g.P - yc, z: -zc - dist};
+}
+function zoomOpen(e){
+  const i = list.indexOf(e);
+  if (view !== 'list' || zooming || !slots[i]) return open(e);
+  zooming = true;
+  const t = zoomTarget(i);
+  cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
+  stage.classList.add('zoomed');
+  setTimeout(() => { open(e); const d = $('detail'); d.classList.remove('fadeout'); d.classList.add('fadein'); zooming = false; }, 700);
+}
+function zoomClose(){
+  if (view !== 'list' || !slots[cur]){ return false; }
+  const t = zoomTarget(cur);                                       // the reader may have moved on to another episode inside
+  cam.yaw = cam.ty = t.yaw; cam.pitch = cam.tp = t.pitch; cam.ox = cam.tx = t.x; cam.oy = cam.tyy = t.y; cam.oz = cam.tz = t.z;
+  update();
+  cam.tx = cam.tyy = cam.tz = 0;
+  face(cur);                                                       // fly back out, turning to the episode
+  stage.classList.remove('zoomed');
+  return true;
+}
 stage.addEventListener('wheel', (ev) => {
-  if (view !== 'list' || !$('detail').classList.contains('hidden')) return;
+  if (view !== 'list' || zooming || !$('detail').classList.contains('hidden')) return;
   ev.preventDefault();
   cam.ty += (ev.deltaY + ev.deltaX) * .12;
 }, {passive:false});
 {
   let drag = null, dragged = false;
   const v3 = $('view3d');
-  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list') return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
+  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list' || zooming) return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
   addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
@@ -464,7 +512,17 @@ function open(e){
   $('dBack').focus({preventScroll:true, focusVisible:false});   // no focus ring for mouse/touch; Tab still shows it
 }
 function close(){
-  $('detail').classList.add('hidden');
+  const d = $('detail');
+  if (d.classList.contains('hidden') || d.classList.contains('fadeout')) return;
+  if (view === 'list' && list.length){
+    zoomClose();
+    d.classList.remove('fadein'); d.classList.add('fadeout');
+    setTimeout(() => { d.classList.add('hidden'); d.classList.remove('fadeout'); }, 280);
+    document.body.style.overflow = '';
+    const t = tiles[cur]; if (t) t.focus({preventScroll:true});
+    return;
+  }
+  d.classList.add('hidden');
   document.body.style.overflow = '';
   // Land the carousel on the episode the reader stopped at
   if (view === 'list' && list.length) face(cur);
@@ -476,8 +534,8 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
   if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
-  if (tile && tile.classList.contains('echo')){ const t = tiles[+tile.dataset.of]; const k = Math.round(+t.dataset.k || 0); if (k) go(k); else open(list[+tile.dataset.of]); return; }
-  if (tile){ const k = Math.round(+tile.dataset.k || 0); if (k) go(k); else open(list[+tile.dataset.i]); return; }   // a card in the stack comes forward; the one in focus opens
+  if (tile && tile.classList.contains('echo')){ const t = tiles[+tile.dataset.of]; const k = Math.round(+t.dataset.k || 0); if (k) go(k); else zoomOpen(list[+tile.dataset.of]); return; }
+  if (tile){ const k = Math.round(+tile.dataset.k || 0); if (k) go(k); else zoomOpen(list[+tile.dataset.i]); return; }   // a card in the stack comes forward; the one in focus opens
   const row = ev.target.closest('#rows a[data-i]');
   if (row){ ev.preventDefault(); open(list[+row.dataset.i]); }
 });
