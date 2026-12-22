@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Shoten — login.jp</title>
-<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll an endless curved 3D carousel of round episode tiles, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
+<meta name="claude:search" content="An episode archive website for The Shoten, a series of DJ sets filmed in family-owned shops across Japan. Visitors scroll an endless diagonal stack of episode cards, the one in focus pulled out in the middle, filter by genre, switch to a numbered text index with a hover preview, or release the episodes so they fall into a pile under gravity, then drag one up into a circle to open it. Minimal white layout with black circles, product photos and a pixel logo, in the style of an online archive or catalogue.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,10 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tags small{margin-left:3px;font-size:inherit}
 .rail{position:relative;margin-top:-64px}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
-.cyl{position:absolute;inset:0;perspective-origin:50% 50%}
+.cyl{position:absolute;inset:0}
+/* the index: a diagonal stack of cards, the episode in focus pulled out in the middle */
+.cyl .tile .disc{border-radius:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}   /* a hairline so stacked sheets read apart */
+.cyl .tile .photo{background-color:#f1f1f1;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);background-size:contain;background-origin:content-box;padding:9%}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:#fff center/cover no-repeat}
@@ -229,7 +232,15 @@ const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');
 
 function geo(){
   const k = Math.min(1, Math.max(.55, innerWidth / 1100));
-  return {k, size:260*k, R:1000*k, D:200*k, persp:1400*k, deg:17};
+  const narrow = innerWidth < 700;
+  const th = (narrow ? 36 : 24) * Math.PI / 180;      // direction the stack runs in: up and to the right
+  return {k, size:200*k, gap:1.4*200*k, step:12*k, skew:28, ux:Math.cos(th), uy:-Math.sin(th)};
+}
+// distance along the diagonal for a card k places from the focus: a wide gap either side of the
+// focused card, then the rest packed tight like a stack of sheets
+function along(k, g){
+  const a = Math.abs(k), e = Math.min(a, 1), ease = e * e * (3 - 2 * e);
+  return Math.sign(k) * (g.gap * ease + g.step * Math.max(a - 1, 0));
 }
 
 function renderTags(){
@@ -264,12 +275,9 @@ function rows(){
 function layout(){
   const g = geo(), N = list.length;
   rail.style.height = `calc(100vh + ${LOOPS*N*STEP}px)`;
-  cyl.style.perspective = g.persp + 'px';
   const vh = stage.clientHeight;
-  const half = g.size/2 * g.persp / (g.persp + g.D + g.R);   // on-screen radius of the circle in front
-  const tagsH = $('toolsList').offsetHeight;
-  $('toolsList').style.top = Math.max(document.querySelector('header').offsetHeight + 12, vh/2 - half - 110*g.k - tagsH) + 'px';
-  $('bar').style.top = (vh/2 + half + 80*g.k) + 'px';
+  $('toolsList').style.top = (document.querySelector('header').offsetHeight + 16) + 'px';
+  $('bar').style.top = (vh - $('bar').offsetHeight - 36) + 'px';
   tiles.forEach(t => { t.style.width = t.style.height = g.size + 'px'; t.style.margin = `-${g.size/2}px 0 0 -${g.size/2}px`; });
   update();
 }
@@ -292,14 +300,18 @@ function wrap(){
 function update(){
   ticking = false;
   if (view !== 'list' || !list.length) return;
-  const g = geo(), p = pos();
+  const g = geo(), p = pos(), N = list.length, far = Math.min(N / 2, 15);
+  const cy = stage.clientHeight * .54 - stage.clientHeight / 2;   // the stack sits a little below the middle
   tiles.forEach((t,i) => {
-    const N = list.length; let k = ((i - p) % N + N) % N; if (k >= N / 2) k -= N; const a = Math.abs(k);
-    const op = a <= 4 ? 1 : a >= 5.2 ? 0 : (5.2 - a) / 1.2;
-    t.style.transform = `translateZ(-${g.D}px) rotateY(${(-k*g.deg).toFixed(2)}deg) translateZ(-${g.R}px)`;
+    let k = ((i - p) % N + N) % N; if (k >= N / 2) k -= N; const a = Math.abs(k);
+    const d = along(k, g);
+    const op = Math.max(0, Math.min(1, (far - a) / 2));            // the ends of the stack fade, so the loop never pops
+    t.style.transform = `translate(${(d * g.ux).toFixed(1)}px,${(cy + d * g.uy).toFixed(1)}px) skewY(${g.skew}deg)`;
+    t.style.zIndex = 1000 - Math.round(a * 10);                     // the card in focus on top, the rest behind it
     t.style.opacity = op.toFixed(2);
-    t.style.visibility = op > 0 ? 'visible' : 'hidden';   // circles past the sides swing toward the camera: never show them
+    t.style.visibility = op > 0 ? 'visible' : 'hidden';
     t.style.pointerEvents = op > .5 ? 'auto' : 'none';
+    t.dataset.k = k.toFixed(2);
     t.tabIndex = a < .5 ? 0 : -1;
   });
   const f = list[Math.round(p) % list.length];
@@ -379,7 +391,7 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
   if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
-  if (tile){ open(list[+tile.dataset.i]); return; }
+  if (tile){ const k = Math.round(+tile.dataset.k || 0); if (k) go(k); else open(list[+tile.dataset.i]); return; }   // a card in the stack comes forward; the one in focus opens
   const row = ev.target.closest('#rows a[data-i]');
   if (row){ ev.preventDefault(); open(list[+row.dataset.i]); }
 });
