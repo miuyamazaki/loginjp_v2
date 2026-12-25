@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Shoten — login.jp</title>
-<meta name="claude:search" content="Episode index for The Shoten by login.jp: you stand inside a white box whose walls are a grid of square cells, the episodes filling them in order, and scrolling turns you around the room. Filter by genre, click a tile to turn to it, click again to open it, or switch to Release.">
+<meta name="claude:search" content="Episode index for The Shoten by login.jp: you stand inside a white box with the episodes scattered over its walls, floor and ceiling, and scrolling turns you around the room. Filter by genre, click a tile to turn to it, click again to open it, or switch to Release.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -76,8 +76,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
 .cyl{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .cyl .tile{backface-visibility:hidden;cursor:pointer}
-.cyl .planes{position:absolute;left:0;top:0;transform-style:preserve-3d}
-.cyl .planes i{position:absolute;display:block;box-sizing:border-box;backface-visibility:hidden;background:#fff linear-gradient(#f2f2f2,#f2f2f2) content-box;background-repeat:space;background-origin:content-box;background-clip:content-box}
+.cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
@@ -253,36 +252,44 @@ function geo(){
   const c = 2 * P / 9;                                                        // one grid cell: 9 across a wall
   return {P, c, R:4.5 * c, H:3 * c};                                          // half width/depth and half height of the room
 }
-// The room is a complete grid: 9 columns by 6 rows on each wall. Episodes fill the cells in order,
-// EP #01 first, round the room at eye level, then the rows above and below; a new episode takes the
-// next empty cell. Empty cells show as pale squares.
-const ROW_ORDER = [2, 3, 1, 4, 0, 5];
-let slots = [], started = false;
+// The room hides a grid: 9 columns by 6 rows on each wall, 9 by 9 on the floor and ceiling. Every cell has a
+// fixed place in a random-looking order, so episodes land scattered round the room, EP #01 first, and each
+// new episode takes the next cell: the room fills up gradually. While there are few episodes, each one is
+// also repeated in more cells (walls, floor and ceiling) so the room never looks empty.
+const REPEATS = 2;                 // extra copies of each episode, for now
+let slots = [], echoes = [], started = false;
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(a, seed){ const r = rng(seed); a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+// episodes hang on the walls, away from the very top and bottom rows; the repeats go anywhere left over
+const WALL = []; for (let w = 0; w < 4; w++) for (let row = 0; row < 6; row++) for (let col = 0; col < 9; col++) WALL.push({w, col, row});
+const MAIN = shuffled(WALL.filter(q => q.row >= 1 && q.row <= 4), 37);
+const REST = shuffled([...WALL, ...[1, -1].flatMap(f => Array.from({length:81}, (_, k) => ({f, cx:k % 9, cz:Math.floor(k / 9)})))], 11);
 function wallPos(w, col, row, g){
   const {R, H, c} = g, u = -R + c/2 + col*c, y = -H + c/2 + row*c;
   // front, right, back, left wall: walking round clockwise
   const p = [[u, y, -R, 0], [R, y, u, -90], [-u, y, R, 180], [-R, y, -u, 90]][w];
   return {x:p[0], y:p[1], z:p[2], t:`rotateY(${p[3]}deg)`};
 }
-function cellAt(k, g){
-  const row = ROW_ORDER[Math.floor(k / 36) % 6], w = Math.floor(k / 9) % 4, col = k % 9;
-  const o = Object.assign(wallPos(w, col, row, g), {w, col, row});
+function cellPos(q, g){
+  const o = q.f ? {x:-g.R + g.c/2 + q.cx*g.c, y:q.f * g.H, z:-g.R + g.c/2 + q.cz*g.c, t:`rotateX(${q.f * 90}deg)`}
+                : Object.assign(wallPos(q.w, q.col, q.row, g), {w:q.w, col:q.col, row:q.row});
   o.th = (Math.atan2(-o.x, -o.z) * 180 / Math.PI + 360) % 360;
   return o;
 }
 function placeSlots(N, g){
   const order = list.map((e, i) => i).sort((a, b) => list[a].n - list[b].n);   // oldest first
-  const out = new Array(N);
-  order.forEach((i, k) => { out[i] = cellAt(k, g); });
+  const out = new Array(N), key = q => q.f ? `f${q.f}:${q.cx}:${q.cz}` : `${q.w}:${q.col}:${q.row}`;
+  const used = new Set();
+  order.forEach((i, k) => { const q = MAIN[k % MAIN.length]; used.add(key(q)); out[i] = cellPos(q, g); });
+  echoes = [];
+  const want = Math.min(N * REPEATS, 150);
+  for (const q of REST){
+    if (echoes.length >= want) break;
+    if (used.has(key(q))) continue;
+    used.add(key(q));
+    echoes.push(Object.assign(cellPos(q, g), {of: order[echoes.length % N]}));
+  }
   return out;
-}
-function buildPlanes(g){
-  const {R, H, c} = g, sz = c * .97, gap = c - sz;
-  const plane = (w, h, t) => `<i style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;padding:${gap/2}px;background-size:${sz}px ${sz}px;transform:${t}"></i>`;
-  const d = R + 1;   // a hair behind the tiles
-  return plane(9*c, 6*c, `translate3d(0,0,${-d}px)`) + plane(9*c, 6*c, `translate3d(${d}px,0,0) rotateY(-90deg)`) +
-         plane(9*c, 6*c, `translate3d(0,0,${d}px) rotateY(180deg)`) + plane(9*c, 6*c, `translate3d(${-d}px,0,0) rotateY(90deg)`) +
-         plane(9*c, 9*c, `translate3d(0,${H + 1}px,0) rotateX(90deg)`) + plane(9*c, 9*c, `translate3d(0,${-H - 1}px,0) rotateX(-90deg)`);
 }
 function yawAt(p){
   const N = slots.length, i0 = Math.floor(p), f = p - i0;
@@ -328,9 +335,10 @@ function layout(){
   $('view3d').style.setProperty('--persp', g.P + 'px');
   slots = placeSlots(N, g);
   if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; }   // start facing the newest episode
-  cyl.querySelector('.planes')?.remove();
-  cyl.insertAdjacentHTML('afterbegin', `<div class="planes" aria-hidden="true">${buildPlanes(g)}</div>`);
+  cyl.querySelectorAll('.echo').forEach(e => e.remove());
+  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map(o => `<span class="tile echo" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
   const sz = g.c * .97;
+  cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   update();
 }
@@ -368,6 +376,7 @@ function update(){
   const cy = Math.cos(cam.yaw * D2R), sy = Math.sin(cam.yaw * D2R), cp = Math.cos(cam.pitch * D2R), sp = Math.sin(cam.pitch * D2R);
   cyl.style.transform = `translate3d(${cam.ox.toFixed(1)}px,${cam.oy.toFixed(1)}px,${(g.P + cam.oz).toFixed(1)}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
   const front = (x, y, z) => toCam(x, y, z, cy, sy, cp, sp)[2] < -g.c * .6;   // tiles behind you are hidden
+  cyl.querySelectorAll('.echo').forEach(t => { t.style.visibility = front(+t.dataset.x, +t.dataset.y, +t.dataset.z) ? 'visible' : 'hidden'; });
   let best = -2;
   slots.forEach((o, i) => { const v = toCam(o.x, o.y, o.z, cy, sy, cp, sp), c = -v[2] / Math.hypot(...v); if (c > best){ best = c; focusI = i; } });   // the episode nearest the middle of the view
   tiles.forEach((t,i) => {
@@ -391,7 +400,12 @@ function face(i){
   cam.ty += d;
   cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
 }
-function go(d){ const N = slots.length; if (N) face(((focusI + d) % N + N) % N); }
+function go(d){   // the arrows sweep round the room, left to right, top to bottom
+  const N = slots.length; if (!N) return;
+  const ring = slots.map((o, i) => i).sort((a, b) => (slots[a].th - slots[b].th) || (slots[a].y - slots[b].y));
+  const at = ring.indexOf(focusI);
+  face(ring[((at + d) % N + N) % N]);
+}
 let lastT = performance.now();
 (function loop(now = performance.now()){
   const a = 1 - Math.exp(-Math.min(64, now - lastT) / 110); lastT = now;   // time-based easing: the same speed on any screen
@@ -536,7 +550,11 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
   if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
-  if (tile){ const k = Math.round(+tile.dataset.k || 0); if (k) go(k); else zoomOpen(list[+tile.dataset.i]); return; }   // a card in the stack comes forward; the one in focus opens
+  if (tile){   // a tile elsewhere in the room: turn to it; the one in focus opens. A repeat stands for its episode.
+    const i = tile.classList.contains('echo') ? +tile.dataset.of : +tile.dataset.i;
+    if (i === focusI && !tile.classList.contains('echo')) zoomOpen(list[i]); else face(i);
+    return;
+  }
   const row = ev.target.closest('#rows a[data-i]');
   if (row){ ev.preventDefault(); open(list[+row.dataset.i]); }
 });
