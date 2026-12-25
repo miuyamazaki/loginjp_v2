@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Room — The Shoten — login.jp</title>
-<meta name="claude:search" content="Room version of the episode index for The Shoten by login.jp: you stand inside a white box whose walls, floor and ceiling are covered in a loose grid of square episode tiles, and scrolling turns you around the room. Filter by genre, click a tile to turn to it, click again to open it, or switch to Release.">
+<meta name="claude:search" content="Room version of the episode index for The Shoten by login.jp: you stand inside a white box whose walls are a grid of square cells, the episodes filling them in order, and scrolling turns you around the room. Filter by genre, click a tile to turn to it, click again to open it, or switch to Release.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -76,7 +76,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
 .cyl{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .cyl .tile{backface-visibility:hidden;cursor:pointer}
-.cyl .echo{display:block}
+.cyl .planes{position:absolute;left:0;top:0;transform-style:preserve-3d}
+.cyl .planes i{position:absolute;display:block;box-sizing:border-box;backface-visibility:hidden;background:#fff linear-gradient(#f2f2f2,#f2f2f2) content-box;background-repeat:space;background-origin:content-box;background-clip:content-box}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
@@ -222,7 +223,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
     <div class="card">
       <button class="back" id="dBack" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
       <h2 id="dName"></h2>
-      <div class="two"><span class="num" id="dNum"></span><a class="watch" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">Watch on YouTube</a></div>
+      <div class="two"><span class="num" id="dNum"></span><a class="watch" id="dWatch" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">Watch on YouTube</a></div>
       <dl class="two" style="margin:0"><div><dt>Date</dt><dd id="dDate"></dd></div><div><dt>Genre</dt><dd id="dGenre"></dd></div></dl>
       <a class="bts" id="dArticle" href="#"><span>Behind the Shutter</span><span aria-hidden="true">→</span></a>
     </div>
@@ -252,36 +253,36 @@ function geo(){
   const c = 2 * P / 9;                                                        // one grid cell: 9 across a wall
   return {P, c, R:4.5 * c, H:3 * c};                                          // half width/depth and half height of the room
 }
-// where the tiles go. Episodes hang on the four walls, one per column at a scattered row;
-// repeats of them fill more of the walls, the floor and the ceiling, like the reference
-const ROWS = [[1,4,0,3,5,2,4,1,3],[3,0,2,5,1,4,0,2,5],[0,2,5,1,3,0,5,3,1],[4,1,3,0,2,5,1,4,0]];
-const ECHO = [[5,1,4,1,0,5,2,3,0],[0,4,5,2,4,1,3,5,2],[3,5,1,4,0,3,2,0,4],[1,3,5,2,5,0,4,1,3]];
-const FLAT = [[0,1],[2,0],[3,3],[5,1],[7,2],[8,6],[1,5],[4,7],[6,4],[2,8],[7,8]];
-let slots = [], echoes = [];
+// The room is a complete grid: 9 columns by 6 rows on each wall. Episodes fill the cells in order,
+// EP #01 first, round the room at eye level, then the rows above and below; a new episode takes the
+// next empty cell. Empty cells show as pale squares.
+const ROW_ORDER = [2, 3, 1, 4, 0, 5];
+let slots = [], started = false;
 function wallPos(w, col, row, g){
   const {R, H, c} = g, u = -R + c/2 + col*c, y = -H + c/2 + row*c;
   // front, right, back, left wall: walking round clockwise
   const p = [[u, y, -R, 0], [R, y, u, -90], [-u, y, R, 180], [-R, y, -u, 90]][w];
   return {x:p[0], y:p[1], z:p[2], t:`rotateY(${p[3]}deg)`};
 }
+function cellAt(k, g){
+  const row = ROW_ORDER[Math.floor(k / 36) % 6], w = Math.floor(k / 9) % 4, col = k % 9;
+  const o = Object.assign(wallPos(w, col, row, g), {w, col, row});
+  o.th = (Math.atan2(-o.x, -o.z) * 180 / Math.PI + 360) % 360;
+  return o;
+}
 function placeSlots(N, g){
-  const per = Math.ceil(N / 4), out = [];
-  const cols = n => n >= 9 ? [0,1,2,3,4,5,6,7,8] : Array.from({length:n}, (_, j) => Math.round((j + .5) * 9 / n - .5));
-  for (let w = 0; w < 4; w++){
-    const n = Math.min(per, N - out.length);
-    for (const col of cols(n)) out.push(Object.assign(wallPos(w, col, ROWS[w][col], g), {w, col}));
-  }
-  out.forEach(o => { o.th = (Math.atan2(-o.x, -o.z) * 180 / Math.PI + 360) % 360; });
-  out.sort((a,b) => a.th - b.th);
-  echoes = [];
-  const used = new Set(out.map(o => o.w + ':' + o.col + ':' + ROWS[o.w][o.col]));
-  for (let w = 0; w < 4; w++) for (let col = 0; col < 9; col++){
-    const row = ECHO[w][col];
-    if (!used.has(w + ':' + col + ':' + row) && (col + w) % 3 !== 1) echoes.push(wallPos(w, col, row, g));
-  }
-  for (const [cx, cz] of FLAT) for (const fl of [1, -1])
-    echoes.push({x:-g.R + g.c/2 + cx*g.c, y:fl * g.H, z:-g.R + g.c/2 + (fl > 0 ? cz : 8 - cz)*g.c, t:`rotateX(${fl * 90}deg)`});
+  const order = list.map((e, i) => i).sort((a, b) => list[a].n - list[b].n);   // oldest first
+  const out = new Array(N);
+  order.forEach((i, k) => { out[i] = cellAt(k, g); });
   return out;
+}
+function buildPlanes(g){
+  const {R, H, c} = g, sz = c * .97, gap = c - sz;
+  const plane = (w, h, t) => `<i style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;padding:${gap/2}px;background-size:${sz}px ${sz}px;transform:${t}"></i>`;
+  const d = R + 1;   // a hair behind the tiles
+  return plane(9*c, 6*c, `translate3d(0,0,${-d}px)`) + plane(9*c, 6*c, `translate3d(${d}px,0,0) rotateY(-90deg)`) +
+         plane(9*c, 6*c, `translate3d(0,0,${d}px) rotateY(180deg)`) + plane(9*c, 6*c, `translate3d(${-d}px,0,0) rotateY(90deg)`) +
+         plane(9*c, 9*c, `translate3d(0,${H + 1}px,0) rotateX(90deg)`) + plane(9*c, 9*c, `translate3d(0,${-H - 1}px,0) rotateX(-90deg)`);
 }
 function yawAt(p){
   const N = slots.length, i0 = Math.floor(p), f = p - i0;
@@ -297,6 +298,7 @@ function renderTags(){
 }
 
 function renderList(){
+  started = false;   // face the newest episode of the new list
   list = tag === 'all' ? all : all.filter(e => e.genre === tag);
   cyl.innerHTML = list.map((e,i) => `<button class="tile" data-i="${i}" aria-label="EP #${e.num} ${esc(e.name)}">${art(e)}</button>`).join('');
   tiles = [...cyl.children];
@@ -325,10 +327,10 @@ function layout(){
   $('bar').style.top = (vh - $('bar').offsetHeight - 36) + 'px';
   $('view3d').style.setProperty('--persp', g.P + 'px');
   slots = placeSlots(N, g);
-  cyl.querySelectorAll('.echo').forEach(e => e.remove());
-  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map((o, j) => { const i = (j * 7 + 3) % N; return `<span class="tile echo" data-of="${i}" data-x="${o.x}" data-z="${o.z}" ${/rotateX/.test(o.t) ? 'data-flat="1"' : ''} aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[i])}</span>`; }).join(''));
+  if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; }   // start facing the newest episode
+  cyl.querySelector('.planes')?.remove();
+  cyl.insertAdjacentHTML('afterbegin', `<div class="planes" aria-hidden="true">${buildPlanes(g)}</div>`);
   const sz = g.c * .97;
-  cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   update();
 }
@@ -366,12 +368,8 @@ function update(){
   const cy = Math.cos(cam.yaw * D2R), sy = Math.sin(cam.yaw * D2R), cp = Math.cos(cam.pitch * D2R), sp = Math.sin(cam.pitch * D2R);
   cyl.style.transform = `translate3d(${cam.ox.toFixed(1)}px,${cam.oy.toFixed(1)}px,${(g.P + cam.oz).toFixed(1)}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
   const front = (x, y, z) => toCam(x, y, z, cy, sy, cp, sp)[2] < -g.c * .6;   // tiles behind you are hidden
-  cyl.querySelectorAll('.echo').forEach(t => {
-    const m = t.style.transform.match(/-?[\d.]+(?=px)/g).map(Number);
-    t.style.visibility = front(m[0], m[1], m[2]) ? 'visible' : 'hidden';
-  });
   let best = -2;
-  slots.forEach((o, i) => { const c = Math.cos((o.th - cam.yaw) * D2R); if (c > best){ best = c; focusI = i; } });   // the episode in the direction you face
+  slots.forEach((o, i) => { const v = toCam(o.x, o.y, o.z, cy, sy, cp, sp), c = -v[2] / Math.hypot(...v); if (c > best){ best = c; focusI = i; } });   // the episode nearest the middle of the view
   tiles.forEach((t,i) => {
     const o = slots[i];
     let k = ((i - focusI) % N + N) % N; if (k >= N / 2) k -= N;
@@ -496,6 +494,7 @@ function card(i){
   $('dArticle').href = BTS_URL(e);
   $('dArticle').setAttribute('aria-label', `Behind the Shutter: ${e.name}, EP #${e.num}`);
   $('dNum').textContent = `EP #${e.num}`;
+  $('dWatch').href = (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';   // the episode's own video, or the channel
   $('dDate').textContent = e.date;
   $('dGenre').textContent = GENRE_LABEL[e.genre] || '—';
   $('dCount').textContent = `${String(cur+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
@@ -537,7 +536,6 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
   if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
-  if (tile && tile.classList.contains('echo')){ const t = tiles[+tile.dataset.of]; const k = Math.round(+t.dataset.k || 0); if (k) go(k); else zoomOpen(list[+tile.dataset.of]); return; }
   if (tile){ const k = Math.round(+tile.dataset.k || 0); if (k) go(k); else zoomOpen(list[+tile.dataset.i]); return; }   // a card in the stack comes forward; the one in focus opens
   const row = ev.target.closest('#rows a[data-i]');
   if (row){ ev.preventDefault(); open(list[+row.dataset.i]); }

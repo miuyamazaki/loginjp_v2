@@ -16,5 +16,7 @@ const GENRE = {37:'house',36:'ambient',35:'techno',34:'hiphop',33:'house',32:'te
 // Episodes with a photo (cut-out image) in images/
 const PHOTOS = {37:'images/ep37.jpg',29:'images/ep29.jpg',28:'images/ep28.jpg',27:'images/ep27.jpg',26:'images/ep26.jpg',25:'images/ep25.jpg',24:'images/ep24.jpg',23:'images/ep23.jpg',22:'images/ep22.jpg',21:'images/ep21.jpg',20:'images/ep20.jpg',19:'images/ep19.jpg',18:'images/ep18.jpg',15:'images/ep15.jpg',14:'images/ep14.jpg',13:'images/ep13.jpg',12:'images/ep12.jpg',11:'images/ep11.jpg',10:'images/ep10.jpg',9:'images/ep09.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',6:'images/ep06.jpg',5:'images/ep05.jpg',4:'images/ep04.jpg',3:'images/ep03.jpg',2:'images/ep02.jpg',1:'images/ep01.jpg'};
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
-return {EPS, GENRE, PHOTOS, GENRE_LABEL};
+// YouTube video per episode number. Episodes not listed link to the channel.
+const VIDEOS = {29:'https://youtu.be/HpnR50C65eI'};
+return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS};
 })();
