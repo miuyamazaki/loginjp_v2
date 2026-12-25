@@ -2,19 +2,19 @@
 // Add a new episode at the top of EPS: [number, 'Shop name', 'Mon YYYY'].
 window.LOGINJP = (() => {
 const EPS = [
-  [36,'Tojuen','Oct 2026'],[35,'Fujiya Senkobo','Sep 2026'],[34,'Hyōsekibashi','Sep 2026'],[33,'Kosoan','Aug 2026'],[32,'Sadogashima','July 2026'],[31,'Sado Fish Market','July 2026'],
-  [30,'Ōnogame','July 2026'],[29,'Sadogashima Rice Field','July 2026'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
+  [37,'Tojuen','Oct 2026'],[36,'Fujiya Senkobo','Sep 2026'],[35,'Hyōsekibashi','Sep 2026'],[34,'Kosoan','Aug 2026'],[33,'Sadogashima','July 2026'],[32,'Sado Fish Market','July 2026'],
+  [31,'Ōnogame','July 2026'],[30,'Sadogashima Rice Field','July 2026'],[29,'WATADEN','—'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
   [24,'Daishichi Shuzo','Mar 2026'],[23,'Daishichi Shuzo','Mar 2026'],[22,'Kamado','Mar 2026'],[21,'Hinoya','Feb 2026'],[20,'Tori Sei','Feb 2026'],[19,'Mitakaya Yakiimo','Jan 2026'],
   [18,'Tsukuba Circuit','Nov 2025'],[17,'Record Ongaku Tokoya Seki','Dec 2025'],[16,'Namidabashi Oshimaya','Dec 2025'],[15,'Nakamura Katsuji','Nov 2025'],[14,'Tambo','Oct 2025'],[13,'Negizen','Oct 2025'],
   [12,'Shuren Kyudo','Sep 2025'],[11,'R32 Skyline','Aug 2025'],[10,'Tea Ceremony','Aug 2025'],[9,'Shinohara Furin Honpo','Jul 2025'],[8,'Isuzu Sports','Jun 2025'],[7,'Suyama Stationery Shop','Jun 2025'],
   [6,'Katoya','May 2025'],[5,'Katoya','May 2025'],[4,'Yamamoto Shoten','Apr 2025'],[3,'Coffee Lawn','Apr 2025'],[2,'Greenhouse Machida','Mar 2025'],[1,'Uoyou','Feb 2025']
 ];
 // Genre per episode number. PLACEHOLDER assignments: replace with each episode's real genre.
-const GENRE = {36:'house',35:'ambient',34:'techno',33:'hiphop',32:'house',31:'techno',30:'ambient',29:'ambient',28:'hiphop',27:'house',26:'techno',25:'ambient',
+const GENRE = {37:'house',36:'ambient',35:'techno',34:'hiphop',33:'house',32:'techno',31:'ambient',30:'ambient',29:'techno',28:'hiphop',27:'house',26:'techno',25:'ambient',
   24:'house',23:'techno',22:'hiphop',21:'house',20:'techno',19:'ambient',18:'techno',17:'hiphop',16:'house',15:'hiphop',14:'ambient',13:'house',
   12:'ambient',11:'techno',10:'ambient',9:'house',8:'techno',7:'hiphop',6:'house',5:'house',4:'hiphop',3:'ambient',2:'hiphop',1:'techno'};
 // Episodes with a photo (cut-out image) in images/
-const PHOTOS = {36:'images/ep36.jpg',21:'images/ep21.jpg',20:'images/ep20.jpg',19:'images/ep19.jpg',18:'images/ep18.jpg',15:'images/ep15.jpg',14:'images/ep14.jpg',13:'images/ep13.jpg',12:'images/ep12.jpg',11:'images/ep11.jpg',10:'images/ep10.jpg',9:'images/ep09.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',6:'images/ep06.jpg',5:'images/ep05.jpg',4:'images/ep04.jpg',3:'images/ep03.jpg',2:'images/ep02.jpg',1:'images/ep01.jpg'};
+const PHOTOS = {37:'images/ep37.jpg',29:'images/ep29.jpg',28:'images/ep28.jpg',27:'images/ep27.jpg',26:'images/ep26.jpg',25:'images/ep25.jpg',24:'images/ep24.jpg',23:'images/ep23.jpg',22:'images/ep22.jpg',21:'images/ep21.jpg',20:'images/ep20.jpg',19:'images/ep19.jpg',18:'images/ep18.jpg',15:'images/ep15.jpg',14:'images/ep14.jpg',13:'images/ep13.jpg',12:'images/ep12.jpg',11:'images/ep11.jpg',10:'images/ep10.jpg',9:'images/ep09.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',6:'images/ep06.jpg',5:'images/ep05.jpg',4:'images/ep04.jpg',3:'images/ep03.jpg',2:'images/ep02.jpg',1:'images/ep01.jpg'};
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 return {EPS, GENRE, PHOTOS, GENRE_LABEL};
 })();
