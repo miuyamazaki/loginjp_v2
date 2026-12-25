@@ -3,7 +3,7 @@
 window.LOGINJP = (() => {
 const EPS = [
   [37,'Tojuen','Oct 2026'],[36,'Fujiya Senkobo','Sep 2026'],[35,'Hyōsekibashi','Sep 2026'],[34,'Kosoan','Aug 2026'],[33,'Sadogashima','July 2026'],[32,'Sado Fish Market','July 2026'],
-  [31,'Ōnogame','July 2026'],[30,'Sadogashima Rice Field','July 2026'],[29,'WATADEN','—'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
+  [31,'Ōnogame','July 2026'],[30,'Sadogashima Rice Field','July 2026'],[29,'WATADEN','Jun 2026'],[28,'Ohnoya Sohonten','Jun 2026'],[27,'Mōri Tofuten','May 2026'],[26,'Denkiyu','Apr 2026'],[25,'Akita Nairiku Railway','Apr 2026'],
   [24,'Daishichi Shuzo','Mar 2026'],[23,'Daishichi Shuzo','Mar 2026'],[22,'Kamado','Mar 2026'],[21,'Hinoya','Feb 2026'],[20,'Tori Sei','Feb 2026'],[19,'Mitakaya Yakiimo','Jan 2026'],
   [18,'Tsukuba Circuit','Nov 2025'],[17,'Record Ongaku Tokoya Seki','Dec 2025'],[16,'Namidabashi Oshimaya','Dec 2025'],[15,'Nakamura Katsuji','Nov 2025'],[14,'Tambo','Oct 2025'],[13,'Negizen','Oct 2025'],
   [12,'Shuren Kyudo','Sep 2025'],[11,'R32 Skyline','Aug 2025'],[10,'Tea Ceremony','Aug 2025'],[9,'Shinohara Furin Honpo','Jul 2025'],[8,'Isuzu Sports','Jun 2025'],[7,'Suyama Stationery Shop','Jun 2025'],
