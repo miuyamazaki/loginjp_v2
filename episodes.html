@@ -146,6 +146,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .ball.held{cursor:grabbing;z-index:2}
 .ball .photo{background-size:contain;background-color:transparent}
 .ball:has(.photo){mix-blend-mode:multiply}
+.ball .photo.full{border-radius:50%;background-size:cover}
+.ball:has(.photo.full){mix-blend-mode:normal}
 .release .empty{z-index:1}
 </style>
 <section class="release hidden" id="release" aria-label="Episodes, released">
@@ -238,7 +240,8 @@ const STEP = 80;
 const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||''}));
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const art = (e) => e.photo ? `<span class="photo" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
+const FULL = new Set([1,2,3,4,5,6]);   // full-frame photos (the rest are cut-outs on white)
+const art = (e) => e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
 
 let tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
 const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');

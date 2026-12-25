@@ -14,7 +14,7 @@ const GENRE = {36:'house',35:'ambient',34:'techno',33:'hiphop',32:'house',31:'te
   24:'house',23:'techno',22:'hiphop',21:'house',20:'techno',19:'ambient',18:'techno',17:'hiphop',16:'house',15:'hiphop',14:'ambient',13:'house',
   12:'ambient',11:'techno',10:'ambient',9:'house',8:'techno',7:'hiphop',6:'house',5:'house',4:'hiphop',3:'ambient',2:'hiphop',1:'techno'};
 // Episodes with a photo (cut-out image) in images/
-const PHOTOS = {36:'images/ep36.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',3:'images/ep03.jpg'};
+const PHOTOS = {36:'images/ep36.jpg',8:'images/ep08.jpg',7:'images/ep07.jpg',6:'images/ep06.jpg',5:'images/ep05.jpg',4:'images/ep04.jpg',3:'images/ep03.jpg',2:'images/ep02.jpg',1:'images/ep01.jpg'};
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 return {EPS, GENRE, PHOTOS, GENRE_LABEL};
 })();
