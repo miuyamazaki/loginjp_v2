@@ -183,6 +183,12 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 <style>
 .detail{position:fixed;inset:0;z-index:4;background:#fff;overflow:hidden}
 .detail{--sw:min(44vw,62vh);--gap:7vw}
+/* opened from the room: the room stays behind the info card, and moving between episodes flies through it */
+.detail.inroom{background:transparent;pointer-events:none}
+.detail.inroom .strip{pointer-events:none;overflow:hidden}
+.detail.inroom .slide{opacity:0;transition:opacity .25s}
+.detail.inroom.landed .slide.on{opacity:1}   /* the sharp photo over the tile once the camera has arrived */
+.detail.inroom .card,.detail.inroom .d-foot{pointer-events:auto}
 .detail .stage2{position:absolute;inset:64px 0 56px 0}
 .strip{position:absolute;inset:0;display:flex;align-items:center;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(30% - var(--sw) / 2) calc(70% - var(--sw) / 2);scroll-padding-inline:calc(30% - var(--sw) / 2);overscroll-behavior-x:contain;cursor:grab}
 .strip::-webkit-scrollbar{display:none}
@@ -420,10 +426,11 @@ let lastT = performance.now();
 let zooming = false;
 function zoomTarget(i){
   const o = slots[i], g = geo(), d = $('detail');
-  d.style.visibility = 'hidden'; d.classList.remove('hidden');
-  buildTrack(); show(i, true);
+  const wasHidden = d.classList.contains('hidden');
+  if (wasHidden){ d.style.visibility = 'hidden'; d.classList.remove('hidden'); }
+  buildTrack(); track().scrollTo({left: i * slideStep(), behavior: 'instant'});
   const r = track().children[i].getBoundingClientRect();
-  d.classList.add('hidden'); d.style.visibility = '';
+  if (wasHidden){ d.classList.add('hidden'); d.style.visibility = ''; }
   const sz = g.c * .97, dist = sz * g.P / r.width;                // how far away the tile must be to look that big
   const sx = r.left + r.width / 2 - stage.clientWidth / 2, sy = r.top + r.height / 2 - stage.clientHeight / 2;
   // face the tile's wall square on (so the tile is not seen at an angle), then slide the camera to it
@@ -439,13 +446,10 @@ function zoomOpen(e){
   const t = zoomTarget(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
   stage.classList.add('zoomed');
-  setTimeout(() => { open(e); const d = $('detail'); d.classList.remove('fadeout'); d.classList.add('fadein'); zooming = false; }, 700);
+  setTimeout(() => { const d = $('detail'); d.classList.add('inroom', 'landed'); open(e); d.classList.remove('fadeout'); d.classList.add('fadein'); zooming = false; }, 700);
 }
 function zoomClose(){
   if (view !== 'list' || !slots[cur]){ return false; }
-  const t = zoomTarget(cur);                                       // the reader may have moved on to another episode inside
-  cam.yaw = cam.ty = t.yaw; cam.pitch = cam.tp = t.pitch; cam.ox = cam.tx = t.x; cam.oy = cam.tyy = t.y; cam.oz = cam.tz = t.z;
-  update();
   cam.tx = cam.tyy = cam.tz = 0;
   face(cur);                                                       // fly back out, turning to the episode
   stage.classList.remove('zoomed');
@@ -459,7 +463,7 @@ stage.addEventListener('wheel', (ev) => {
 {
   let drag = null, dragged = false;
   const v3 = $('view3d');
-  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list' || zooming) return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
+  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list' || zooming || !$('detail').classList.contains('hidden')) return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
   addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
@@ -514,9 +518,17 @@ function card(i){
   $('dCount').textContent = `${String(cur+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
   track().querySelectorAll('.slide').forEach((s,k) => s.classList.toggle('on', k === cur));
 }
+let landT;
+function flyTo(i){   // inside the room: the camera flies to the episode's tile, which lands where the big image goes
+  const d = $('detail'); d.classList.remove('landed');
+  clearTimeout(landT); landT = setTimeout(() => d.classList.add('landed'), 750);
+  const t = zoomTarget(i);
+  cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
+}
 function show(i, instant){
   const n = list.length; i = (i + n) % n;
   card(i);
+  if ($('detail').classList.contains('inroom')){ if (slots[i]) flyTo(i); return; }
   track().scrollTo({left: i * slideStep(), behavior: instant ? 'instant' : 'smooth'});
 }
 function open(e){
@@ -531,9 +543,9 @@ function close(){
   const d = $('detail');
   if (d.classList.contains('hidden') || d.classList.contains('fadeout')) return;
   if (view === 'list' && list.length){
-    zoomClose();
+    zoomClose(); clearTimeout(landT); d.classList.remove('landed');
     d.classList.remove('fadein'); d.classList.add('fadeout');
-    setTimeout(() => { d.classList.add('hidden'); d.classList.remove('fadeout'); }, 280);
+    setTimeout(() => { d.classList.add('hidden'); d.classList.remove('fadeout', 'inroom', 'landed'); }, 280);
     document.body.style.overflow = '';
     const t = tiles[cur]; if (t) t.focus({preventScroll:true});
     return;
@@ -552,6 +564,7 @@ document.addEventListener('click', (ev) => {
   const tile = ev.target.closest('.tile');
   if (tile){   // a tile elsewhere in the room: turn to it; the one in focus opens. A repeat stands for its episode.
     const i = tile.classList.contains('echo') ? +tile.dataset.of : +tile.dataset.i;
+    if ($('detail').classList.contains('inroom')){ if (i !== cur) show(i); return; }   // info open: fly to that episode
     if (i === focusI && !tile.classList.contains('echo')) zoomOpen(list[i]); else face(i);
     return;
   }
@@ -581,7 +594,19 @@ $('dBack').addEventListener('click', close);
   // then, once the gesture goes quiet, it eases onto an episode (the small "click" stop).
   // A tiny nudge settles back; a deliberate move goes at least one episode on; a fling travels further.
   let idle, from = null;
+  let wAcc = 0, wIdle;
+  addEventListener('wheel', (ev) => {   // in the room, a scroll gesture moves one episode on
+    const d = $('detail');
+    if (d.classList.contains('hidden') || !d.classList.contains('inroom') || zooming) return;
+    if (ev.target.closest && ev.target.closest('.card')) return;
+    ev.preventDefault();
+    const v = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+    if (wAcc !== null) wAcc += v;
+    if (wAcc !== null && Math.abs(wAcc) > 40){ show(cur + Math.sign(wAcc)); wAcc = null; }
+    clearTimeout(wIdle); wIdle = setTimeout(() => { wAcc = 0; }, 160);
+  }, {passive:false});
   $('detail').addEventListener('wheel', (ev) => {
+    if ($('detail').classList.contains('inroom')) return;
     const narrow = innerWidth <= 760;                                // narrow layout scrolls up/down, so only sideways counts there
     const sideways = Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
     const d = sideways ? ev.deltaX : (narrow ? 0 : ev.deltaY);
