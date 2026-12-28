@@ -18,5 +18,9 @@ const PHOTOS = {37:'images/ep37.jpg',36:'images/ep36.jpg',35:'images/ep35.jpg',3
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 // YouTube video per episode number. Episodes not listed link to the channel.
 const VIDEOS = {29:'https://youtu.be/HpnR50C65eI'};
-return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS};
+// Layered photos for the room: [back, front], same framing, both with see-through parts. The front
+// layer floats a little in front of the back one, so the picture has depth as you look round.
+// PHOTOS keeps a flat version for everywhere else.
+const LAYERS = {1:['images/ep01-back.webp','images/ep01-front.webp']};
+return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, LAYERS};
 })();
