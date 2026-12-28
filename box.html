@@ -75,11 +75,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .view3d.drag,.view3d.drag .tile{cursor:grabbing}
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
 .cyl{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.cyl .tile{backface-visibility:hidden;cursor:pointer;transform-style:preserve-3d}
-.photo.layered{background:none!important;transform-style:preserve-3d}
-.photo.layered .lay{position:absolute;inset:0;background:center/cover no-repeat;backface-visibility:hidden}
-.cyl .photo.layered .front{transform:translateZ(var(--lz,0px));transition:transform .7s cubic-bezier(.3,.7,.2,1)}
-.slide .photo.layered .front{transform-origin:var(--ox,50%) var(--oy,50%);transform:scale(var(--ls,1))}
+.cyl .tile{backface-visibility:hidden;cursor:pointer}
 .cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
@@ -247,12 +243,11 @@ const {EPS, GENRE, PHOTOS} = window.LOGINJP;   // episode list lives in data/epi
 const TAGS = [['all','All'],['house','House'],['hiphop','Hip Hop'],['techno','Techno'],['ambient','Ambient']];
 const STEP = 80;
 
-const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||'', layers:(window.LOGINJP.LAYERS || {})[n]}));
+const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||''}));
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FULL = new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37]);   // full-frame photos (the rest are cut-outs on white)
-// deep: the room and the info view draw a layered photo as its layers; elsewhere the flat photo is used
-const art = (e, deep) => deep && e.layers ? `<span class="photo full layered">${e.layers.map((u, k) => `<i class="lay${k ? ' front' : ''}" style="background-image:url('${esc(u)}')"></i>`).join('')}</span>` : e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
+const art = (e) => e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
 
 let tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
 const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');
@@ -318,7 +313,7 @@ function renderTags(){
 function renderList(){
   started = false;   // face the newest episode of the new list
   list = tag === 'all' ? all : all.filter(e => e.genre === tag);
-  cyl.innerHTML = list.map((e,i) => `<button class="tile" data-i="${i}" aria-label="EP #${e.num} ${esc(e.name)}">${art(e, true)}</button>`).join('');
+  cyl.innerHTML = list.map((e,i) => `<button class="tile" data-i="${i}" aria-label="EP #${e.num} ${esc(e.name)}">${art(e)}</button>`).join('');
   tiles = [...cyl.children];
   $('emptyList').classList.toggle('hidden', list.length > 0);
   $('bar').classList.toggle('hidden', list.length === 0);
@@ -347,10 +342,9 @@ function layout(){
   slots = placeSlots(N, g);
   if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; }   // start facing the newest episode
   cyl.querySelectorAll('.echo').forEach(e => e.remove());
-  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map(o => `<span class="tile echo" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of], true)}</span>`).join(''));
+  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map(o => `<span class="tile echo" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
   const sz = g.c * .97;
   cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
-  cyl.style.setProperty('--lz', (sz * .28).toFixed(1) + 'px');   // how far a layered photo's front layer floats
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   update();
 }
@@ -429,16 +423,7 @@ let lastT = performance.now();
 })();
 // Opening an episode flies the camera into its tile until the tile sits exactly where the big image of the
 // info view will be, then the info view fades in over it. Closing fades it out and flies back out.
-let zooming = false, zoomDepth = null;
-const LZ_ZOOM = .08;   // up close, a layered photo's front layer sits this share of the distance in front
-function settleDepth(i){   // up close, flatten the episode's layers a little; the others keep their full depth
-  tiles.forEach((t, k) => t.style.removeProperty('--lz'));
-  if (i == null || !zoomDepth || !list[i] || !list[i].layers) return;
-  tiles[i].style.setProperty('--lz', (zoomDepth.dist * LZ_ZOOM).toFixed(2) + 'px');
-  // the sharp picture laid over the tile copies that depth: the front layer scaled about the middle of the view
-  const sl = track().children[i], r = zoomDepth.r;
-  if (sl){ sl.style.setProperty('--ls', (1 / (1 - LZ_ZOOM)).toFixed(4)); sl.style.setProperty('--ox', (zoomDepth.cx - r.left) + 'px'); sl.style.setProperty('--oy', (zoomDepth.cy - r.top) + 'px'); }
-}
+let zooming = false;
 function zoomTarget(i){
   const o = slots[i], g = geo(), d = $('detail');
   const wasHidden = d.classList.contains('hidden');
@@ -447,7 +432,6 @@ function zoomTarget(i){
   const r = track().children[i].getBoundingClientRect();
   if (wasHidden){ d.classList.add('hidden'); d.style.visibility = ''; }
   const sz = g.c * .97, dist = sz * g.P / r.width;                // how far away the tile must be to look that big
-  zoomDepth = {i, dist, r, cx: stage.clientWidth / 2, cy: stage.clientHeight / 2};
   const sx = r.left + r.width / 2 - stage.clientWidth / 2, sy = r.top + r.height / 2 - stage.clientHeight / 2;
   // face the tile's wall square on (so the tile is not seen at an angle), then slide the camera to it
   const wc = [[0,-1],[1,0],[0,1],[-1,0]][o.w];
@@ -460,7 +444,6 @@ function zoomOpen(e){
   if (view !== 'list' || zooming || !slots[i]) return open(e);
   zooming = true;
   const t = zoomTarget(i);
-  settleDepth(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
   stage.classList.add('zoomed');
   setTimeout(() => { const d = $('detail'); d.classList.add('inroom', 'landed'); open(e); d.classList.remove('fadeout'); d.classList.add('fadein'); zooming = false; }, 700);
@@ -468,7 +451,6 @@ function zoomOpen(e){
 function zoomClose(){
   if (view !== 'list' || !slots[cur]){ return false; }
   cam.tx = cam.tyy = cam.tz = 0;
-  settleDepth(null);
   face(cur);                                                       // fly back out, turning to the episode
   stage.classList.remove('zoomed');
   return true;
@@ -517,7 +499,7 @@ const track = () => $('track');
 function buildTrack(){
   if (trackFor === list) return;
   trackFor = list;
-  track().innerHTML = list.map((e,i) => `<button class="slide" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${art(e, true)}</button>`).join('');
+  track().innerHTML = list.map((e,i) => `<button class="slide" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${art(e)}</button>`).join('');
 }
 function slideStep(){
   const sl = track().querySelector('.slide');
@@ -541,7 +523,6 @@ function flyTo(i){   // inside the room: the camera flies to the episode's tile,
   const d = $('detail'); d.classList.remove('landed');
   clearTimeout(landT); landT = setTimeout(() => d.classList.add('landed'), 750);
   const t = zoomTarget(i);
-  settleDepth(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
 }
 function show(i, instant){
