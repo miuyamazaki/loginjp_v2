@@ -233,6 +233,13 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card .bl,.card .br{position:absolute;left:24px;display:flex;gap:6px;align-items:stretch}   /* bottom left corner, 18px off the screen's edge like the counter */
 .card .bl{bottom:4px}
 .card .br{bottom:-38px}
+/* episodes whose screen is the clip alone (EP 36): no picture, the two button rows stacked in the middle */
+.detail.nopic .slide,.detail.nopic.landed .slide.on{opacity:0!important;pointer-events:none}
+@media (min-width:761px){
+.detail.nopic .card .bl,.detail.nopic .card .br{left:50%;transform:translateX(-50%);bottom:auto}
+.detail.nopic .card .bl{top:calc(50% - 39px)}
+.detail.nopic .card .br{top:calc(50% + 3px)}
+}
 .card .bx{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 13px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);text-decoration:none;white-space:nowrap;box-sizing:border-box;transition:background .15s,color .15s}
 .card .sq{width:36px;padding:0;justify-content:center}
 .card a.bx:hover,.card a.bx:focus-visible,.card button.bx:hover,.card button.bx:focus-visible{background:var(--ink);color:#fff;outline:0}
@@ -683,6 +690,7 @@ addEventListener('pointermove', (ev) => {
   box.appendChild(sp);
   while (box.childElementCount > 40) box.firstChild.remove();
 }, {passive: true});
+const NOPIC = new Set([36]);   // episode screens that show the clip with no picture over it
 function card(i){
   cur = Math.max(0, Math.min(list.length - 1, i));
   const e = list[cur];
@@ -693,6 +701,7 @@ function card(i){
   $('dPlay').href = (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';   // the episode's own video, or the channel
   $('dDate').textContent = e.date;
   clip(e);
+  $('detail').classList.toggle('nopic', NOPIC.has(e.n));
   $('dNames').textContent = ''; nameAt = null;
   $('dCount').textContent = `${String(cur+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
   track().querySelectorAll('.slide').forEach((s,k) => s.classList.toggle('on', k === cur));
