@@ -161,6 +161,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .index li a:hover,.index li a:focus-visible,.index li a.on{background:var(--ink);color:#fff;outline:none}
 .index .head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;color:var(--mute);margin-bottom:13px}
 .index .none{color:var(--mute)}
+.index li a{transition:filter .2s}
+.index.peeking li a:not(.on),.index.peeking .head,.index.peeking .label{filter:blur(2px)}   /* while a picture is up, the rest of the list softens; the hovered line stays sharp */
 .peek{position:fixed;z-index:4;left:50%;top:calc(50% + var(--hh,64px) / 2);width:min(46vw,62vh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
 .peek.on{opacity:1}
 .peek .photo{position:absolute;inset:0;background:center/contain no-repeat}
@@ -855,9 +857,9 @@ const hover = (ev) => {
   $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on'));
   row.classList.add('on');
   $('preview').innerHTML = art(list[+row.dataset.i]);
-  $('preview').classList.add('on');
+  $('preview').classList.add('on'); $('index').classList.add('peeking');
 };
-const unpeek = () => { $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on')); $('preview').innerHTML = ''; $('preview').classList.remove('on'); };
+const unpeek = () => { $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on')); $('preview').innerHTML = ''; $('preview').classList.remove('on'); $('index').classList.remove('peeking'); };
 $('rows').addEventListener('mouseover', hover);
 $('rows').addEventListener('focusin', hover);
 $('rows').addEventListener('mouseout', (ev) => { const a = ev.target.closest('a[data-i]'); if (a && !a.contains(ev.relatedTarget)) unpeek(); });   // only while the pointer is on a line
