@@ -20,5 +20,7 @@ const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'
 const VIDEOS = {29:'https://youtu.be/HpnR50C65eI'};
 // A looping clip played faintly behind the picture and the info box while the episode is open.
 const CLIPS = {7:'video/ep07.mp4'};
-return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS};
+// Japanese shop names, shown with the English one on an episode's screen. Add more as [number]: 'name'.
+const JA = {7:'須山文具店'};
+return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS, JA};
 })();
