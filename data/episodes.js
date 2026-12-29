@@ -19,7 +19,7 @@ const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'
 // YouTube video per episode number. Episodes not listed link to the channel.
 const VIDEOS = {29:'https://youtu.be/HpnR50C65eI', 7:'https://youtu.be/pJ8EyNFg9Dk'};
 // A looping clip played faintly behind the picture and the info box while the episode is open.
-const CLIPS = {7:'video/ep07.mp4'};
+const CLIPS = {7:'video/ep07.mp4', 33:'video/ep33.mp4'};
 // Japanese shop names, shown with the English one on an episode's screen. Add more as [number]: 'name'.
 const JA = {7:'須山文具店'};
 // DJ for each episode, shown on its screen. Add more as [number]: 'name'.
