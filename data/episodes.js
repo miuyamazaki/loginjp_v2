@@ -23,6 +23,6 @@ const CLIPS = {7:'video/ep07.mp4', 33:'video/ep33.mp4', 28:'video/ep28.mp4', 37:
 // Japanese shop names, shown with the English one on an episode's screen. Add more as [number]: 'name'.
 const JA = {7:'須山文具店'};
 // DJ for each episode, shown on its screen. Add more as [number]: 'name'.
-const DJS = {7:'Michika', 33:'FULLHOUSE', 28:'SHERELLE', 8:'DJ SHINTARO', 36:'BONOBO', 20:"BARRY CAN'T SWIM", 13:'MARZY', 1:'KANTA ANDO', 2:'Giuseppe', 3:'KIYOKO', 4:'Dr.Pay', 5:'Solaseed', 6:'Aruto', 9:'SHAKA', 10:'milcrème', 11:'SUNNY', 12:'ShioriyBradshaw', 14:'Takuya Nakamura', 15:'RAT', 16:'Miles Medina', 17:'LICK', 18:'nosaj thing', 19:'AKARI', 34:'Arlo Parks', 27:'Seiji Oda', 35:'Yukari BB', 26:'ZENDO', 21:'Ajuchan', 25:'starRo', 23:'LB3', 24:'Haruka', 22:'SUKIMA', 30:'SAMO_FULLHOUSE', 31:'YUVIE/kengotaki/issa_FULLHOUSE', 32:'r1ku/SAMO_FULLHOUSE'};
+const DJS = {7:'Michika', 33:'FULLHOUSE', 28:'SHERELLE', 8:'DJ SHINTARO', 36:'BONOBO', 20:"BARRY CAN'T SWIM", 13:'MARZY', 1:'KANTA ANDO', 2:'Giuseppe', 3:'KIYOKO', 4:'Dr.Pay', 5:'Solaseed', 6:'Aruto', 9:'SHAKA', 10:'milcrème', 11:'SUNNY', 12:'ShioriyBradshaw', 14:'Takuya Nakamura', 15:'RAT', 16:'Miles Medina', 17:'LICK', 18:'nosaj thing', 19:'AKARI', 34:'Arlo Parks', 27:'Seiji Oda', 35:'Yukari BB', 26:'ZENDO', 21:'Ajuchan', 25:'starRo', 23:'LB3', 24:'Haruka', 22:'SUKIMA', 30:'SAMO_FULLHOUSE', 31:'YUVIE/kengotaki/issa_FULLHOUSE', 32:'r1ku/SAMO_FULLHOUSE', 37:'DJ SHOTA', 29:'vq'};
 return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS, JA, DJS};
 })();
