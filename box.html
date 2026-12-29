@@ -260,12 +260,20 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 @keyframes name{0%{opacity:1}100%{opacity:0}}   /* on, then simply gone: no fade */
 .d-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:flex-end;font:500 11px var(--sans)}
 .d-foot a{text-decoration:none}
+/* the episode's name and the arrows, bottom centre like the room's bar: white over the clip */
+.d-nav{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;pointer-events:auto;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.45)}
+.d-nav .arrows button{color:rgba(255,255,255,.85);cursor:pointer;filter:drop-shadow(0 0 4px rgba(0,0,0,.45))}
+.d-nav .arrows button:hover,.d-nav .arrows button:focus-visible{color:#fff}
+.detail.noclip .d-nav{color:var(--ink);text-shadow:none}
+.detail.noclip .d-nav .arrows button{color:var(--mute);filter:none}
+.detail.noclip .d-nav .arrows button:hover{color:var(--ink)}
 @media(max-width:760px){
   .detail{overflow-y:auto}.detail .stage2{position:static;padding:124px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:20px}
   .detail{--sw:min(74vw,360px);--gap:16px}
   .strip{position:relative;inset:auto;width:calc(100% + 40px);margin-inline:-20px;height:var(--sw);padding-inline:calc(50% - var(--sw) / 2);scroll-padding-inline:calc(50% - var(--sw) / 2);flex:none}
   .slide{scroll-snap-align:center}
   .d-foot{display:none}
+  .d-nav{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 28px;width:max-content}
   .card{position:relative;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
   .card .bl,.card .br{position:static;transform:none;max-width:none;justify-content:center}
   .card .back{position:fixed;top:72px;right:16px}
@@ -285,6 +293,12 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
     </div>
   </div>
   <div class="d-foot"><span id="dCount"></span></div>
+  <div class="d-nav"><span id="dFocus"></span>   <!-- the room's name and arrows, on every episode screen -->
+    <div class="arrows">
+      <button id="dPrev" aria-label="Previous episode"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1 1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button id="dNext" aria-label="Next episode"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </div>
 </div>
 
 <script src="data/episodes.js"></script>
@@ -697,7 +711,7 @@ function sharpen(v){
   c.style.setProperty('--r', `${Math.round(70 + 190 * e)}px`); c.style.opacity = e.toFixed(3);
 }
 addEventListener('click', (ev) => {
-  if (!clearHere() || dwell.k <= .45 || (ev.target.closest && ev.target.closest('.bx,.back,header,a,button'))) return;
+  if (!clearHere() || dwell.k <= .45 || (ev.target.closest && ev.target.closest('.bx,.back,header,a,button,.d-nav'))) return;
   if (Math.hypot(ev.clientX - dwell.cx, ev.clientY - dwell.cy) > 70 + 190 * dwell.k * .7) return;
   ev.stopPropagation(); ev.preventDefault();
   window.open($('dPlay').href, '_blank', 'noopener');
@@ -719,7 +733,7 @@ const mmYYYY = (d) => { const m = /^([a-z]+)\s+(\d{4})$/i.exec(d || ''); const k
 addEventListener('pointermove', (ev) => {
   const d = $('detail');
   if (d.classList.contains('hidden') || !d.classList.contains('landed') || cur < 0) return;
-  if (ev.target.closest && ev.target.closest('.bx,.back,header')) return;
+  if (ev.target.closest && ev.target.closest('.bx,.back,header,.d-nav')) return;
   if (nameAt && Math.hypot(ev.clientX - nameAt.x, ev.clientY - nameAt.y) < 46) return;
   nameAt = {x: ev.clientX, y: ev.clientY};
   const e = list[cur], box = $('dNames'), r = box.getBoundingClientRect();
@@ -741,6 +755,7 @@ function card(i){
   $('dNum').textContent = `EP #${e.num}`;
   $('dPlay').href = (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';   // the episode's own video, or the channel
   $('dDate').textContent = e.date;
+  $('dFocus').textContent = `EP #${e.num} — ${e.name}`;
   clip(e);
   $('detail').classList.toggle('nopic', NOPIC.has(e.n));
   $('dNames').textContent = ''; nameAt = null;
@@ -817,6 +832,8 @@ $('switch').addEventListener('click', () => setView(VIEWS[(VIEWS.indexOf(view) +
 document.querySelectorAll('.switch [data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('prev').addEventListener('click', () => go(-1));
 $('next').addEventListener('click', () => go(1));
+$('dPrev').addEventListener('click', () => show(cur - 1));   // on the episode screen: the previous / next episode, like the arrow keys
+$('dNext').addEventListener('click', () => show(cur + 1));
 $('dBack').addEventListener('click', close);
 {
   const t = $('track'); let raf = 0, lock = 0;
