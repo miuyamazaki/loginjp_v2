@@ -422,7 +422,7 @@ function layout(){
   $('bar').style.top = (vh - $('bar').offsetHeight - 36) + 'px';
   $('view3d').style.setProperty('--persp', g.P + 'px');
   slots = placeSlots(N, g);
-  if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; }   // start facing the newest episode
+  if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; cam.fz = cam.tfz = g.P * ZOOM0; }   // start facing the newest episode
   cyl.querySelectorAll('.echo').forEach(e => e.remove());
   if (N) cyl.insertAdjacentHTML('beforeend', echoes.map((o, j) => `<span class="tile echo" data-e="${j}" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
   const sz = g.c * .97;
@@ -589,7 +589,7 @@ let zoomAt = null;   // the copy of the episode that was clicked, when it was a 
 function zoomOpen(e, at){
   const i = list.indexOf(e);
   if (view !== 'list' || zooming || !slots[i]) return open(e);
-  zooming = true; spin.y = spin.p = 0; cam.tfz = cam.fz = 0;   // the fly-in is worked out from the normal view
+  zooming = true; spin.y = spin.p = 0; cam.tfz = 0;   // the fly-in is worked out from the unzoomed view; the zoom eases out on the way in
   zoomAt = at && at.w != null ? at : null;
   const t = zoomTarget(i, zoomAt);
   sharpen(i);
@@ -599,7 +599,7 @@ function zoomOpen(e, at){
 }
 function zoomClose(){
   if (view !== 'list' || !slots[cur]){ return false; }
-  cam.tx = cam.tyy = cam.tz = 0;
+  cam.tx = cam.tyy = cam.tz = 0; cam.tfz = zoom0();   // back out to the starting zoom
   sharpen(-1);
   face(cur, zoomAt && zoomAt.of === cur ? zoomAt : null);         // fly back out, turning to the copy you opened
   zoomAt = null;
@@ -610,6 +610,8 @@ function zoomClose(){
 // on when you let go; two-finger scroll on a trackpad looks round both ways; pinch (or ctrl + wheel) zooms in and out.
 const roomFree = () => view === 'list' && !zooming && $('detail').classList.contains('hidden');
 const degPx = () => 90 / geo().P * .9;                             // degrees per pixel of movement
+const ZOOM0 = .2;   // the room starts a little zoomed in: the camera sits this far (of P) in from the middle
+const zoom0 = () => geo().P * ZOOM0;
 function zoomBy(d){ const P = geo().P; cam.tfz = cam.fz = Math.max(-P * .25, Math.min(P * .6, cam.fz + d)); update(); }
 stage.addEventListener('wheel', (ev) => {
   if (!roomFree()) return;
