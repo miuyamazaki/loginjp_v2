@@ -84,7 +84,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
 .cyl .tile .photo:not(.full),.detail .slide .photo:not(.full){background-color:transparent}   /* cut-outs float with no box */
 .cyl .tile .photo,.cyl .tile .disc{filter:blur(1.5px);transition:filter .35s ease}   /* every picture in the room is soft... */
-.cyl .tile:hover .photo,.cyl .tile:focus-visible .photo,.cyl .tile:hover .disc,.stage.zoomed .tile .photo{filter:none}   /* ...and clears under the pointer, and when you zoom into it */
+.cyl .tile.lit .photo,.cyl .tile.lit .disc,.cyl .tile:hover .photo,.cyl .tile:focus-visible .photo,.cyl .tile:hover .disc,.stage.zoomed .tile .photo{filter:none}   /* ...and clears under the pointer, and when you zoom into it */
 @media (hover:none){.cyl .tile .photo,.cyl .tile .disc{filter:none}}   /* phones have no hover: keep them sharp */
 /* the lens: the whole gallery is seen through frosted glass, and the pointer wipes it clear like a soft
    brush, leaving a short trail that fogs over again. On touch screens the middle stays clear. */
@@ -428,6 +428,7 @@ function layout(){
   const sz = g.c * .97;
   cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
+  litI = -1;
   update();
 }
 
@@ -483,7 +484,15 @@ function update(){
 }
 // the name at the bottom: the picture under the pointer, otherwise the one in the middle of the view
 let hoverI = -1;
-function label(){ const f = list[hoverI >= 0 ? hoverI : focusI]; if (f) $('focus').textContent = `EP #${f.num} — ${f.name}`; }
+let litI = -1;
+function label(){
+  const i = hoverI >= 0 ? hoverI : focusI, f = list[i]; if (!f) return;
+  $('focus').textContent = `EP #${f.num} — ${f.name}`;
+  if (i !== litI){   // the episode named at the bottom is the one shown sharp, every copy of it round the room
+    litI = i;
+    cyl.querySelectorAll('.tile').forEach(t => t.classList.toggle('lit', (t.classList.contains('echo') ? +t.dataset.of : +t.dataset.i) === i));
+  }
+}
 cyl.addEventListener('mouseover', (ev) => { const t = ev.target.closest('.tile'); if (!t) return; hoverI = t.classList.contains('echo') ? +t.dataset.of : +t.dataset.i; label(); });
 cyl.addEventListener('mouseout', (ev) => { const t = ev.target.closest('.tile'); if (t && !t.contains(ev.relatedTarget)){ hoverI = -1; label(); } });
 function pos(){ return focusI; }
