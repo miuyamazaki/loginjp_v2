@@ -352,7 +352,7 @@ function layout(){
   slots = placeSlots(N, g);
   if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; }   // start facing the newest episode
   cyl.querySelectorAll('.echo').forEach(e => e.remove());
-  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map(o => `<span class="tile echo" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
+  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map((o, j) => `<span class="tile echo" data-e="${j}" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
   const sz = g.c * .97;
   cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
@@ -410,8 +410,8 @@ function update(){
 }
 function pos(){ return focusI; }
 // turn to face episode i: the nearest way round, tilting to its height
-function face(i){
-  const o = slots[i]; if (!o) return;
+function face(i, at){
+  const o = at || slots[i]; if (!o) return;
   let d = ((o.th - cam.ty) % 360 + 540) % 360 - 180;
   cam.ty += d;
   cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
@@ -434,8 +434,8 @@ let lastT = performance.now();
 // Opening an episode flies the camera into its tile until the tile sits exactly where the big image of the
 // info view will be, then the info view fades in over it. Closing fades it out and flies back out.
 let zooming = false;
-function zoomTarget(i){
-  const o = slots[i], g = geo(), d = $('detail');
+function zoomTarget(i, at){
+  const o = at || slots[i], g = geo(), d = $('detail');
   const wasHidden = d.classList.contains('hidden');
   if (wasHidden){ d.style.visibility = 'hidden'; d.classList.remove('hidden'); }
   buildTrack(); track().scrollTo({left: i * slideStep(), behavior: 'instant'});
@@ -489,11 +489,13 @@ function zoomTarget(i){
   kick();
 }
 function sharpen(i){ tiles.forEach((t, k) => t.classList.toggle('sharp', k === i)); }   // the episode you open stays clear
-function zoomOpen(e){
+let zoomAt = null;   // the copy of the episode that was clicked, when it was a repeat on a wall
+function zoomOpen(e, at){
   const i = list.indexOf(e);
   if (view !== 'list' || zooming || !slots[i]) return open(e);
   zooming = true;
-  const t = zoomTarget(i);
+  zoomAt = at && at.w != null ? at : null;
+  const t = zoomTarget(i, zoomAt);
   sharpen(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
   stage.classList.add('zoomed');
@@ -503,7 +505,8 @@ function zoomClose(){
   if (view !== 'list' || !slots[cur]){ return false; }
   cam.tx = cam.tyy = cam.tz = 0;
   sharpen(-1);
-  face(cur);                                                       // fly back out, turning to the episode
+  face(cur, zoomAt && zoomAt.of === cur ? zoomAt : null);         // fly back out, turning to the copy you opened
+  zoomAt = null;
   stage.classList.remove('zoomed');
   return true;
 }
@@ -581,7 +584,7 @@ function flyTo(i){   // inside the room: the camera flies to the episode's tile,
 function show(i, instant){
   const n = list.length; i = (i + n) % n;
   card(i);
-  if ($('detail').classList.contains('inroom')){ if (slots[i]) flyTo(i); return; }
+  if ($('detail').classList.contains('inroom')){ if (slots[i] && !instant) flyTo(i); return; }   // on opening the camera is already there
   track().scrollTo({left: i * slideStep(), behavior: instant ? 'instant' : 'smooth'});
 }
 function open(e){
@@ -615,10 +618,11 @@ document.addEventListener('click', (ev) => {
   const t = ev.target.closest('[data-tag]');
   if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
   const tile = ev.target.closest('.tile');
-  if (tile){   // a tile elsewhere in the room: turn to it; the one in focus opens. A repeat stands for its episode.
-    const i = tile.classList.contains('echo') ? +tile.dataset.of : +tile.dataset.i;
+  if (tile){   // any picture opens its episode, the repeats too: the camera zooms into the one you clicked
+    const echo = tile.classList.contains('echo');
+    const i = echo ? +tile.dataset.of : +tile.dataset.i;
     if ($('detail').classList.contains('inroom')){ if (i !== cur) show(i); return; }   // info open: fly to that episode
-    if (i === focusI && !tile.classList.contains('echo')) zoomOpen(list[i]); else face(i);
+    zoomOpen(list[i], echo ? echoes[+tile.dataset.e] : null);
     return;
   }
   const row = ev.target.closest('#rows a[data-i]');
