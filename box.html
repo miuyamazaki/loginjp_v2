@@ -84,8 +84,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile .photo.back{transform:translateZ(calc(var(--gap, 12px) * -1))}
 .photo.back{background-size:contain!important;background-color:transparent!important}
 .detail .slide .photo.back,.detail .slide .photo.back + .photo{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.detail .slide .photo.back{transform:translate(calc(var(--px,0) * -10px), calc(var(--py,0) * -10px)) scale(.97)}   /* on the episode screen the layers drift apart with the pointer */
-.detail .slide .photo.back + .photo{transform:translate(calc(var(--px,0) * 10px), calc(var(--py,0) * 10px))}
+.detail .slide .photo.back{transform:scale(.97)}   /* on the episode screen the photo stays put... */
+.detail .slide .photo.back + .photo{transform:translate(calc(var(--px,0) * 16px), calc(var(--py,0) * 16px))}   /* ...and the cut-out on top follows the pointer a little */
 .cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
@@ -930,8 +930,8 @@ $('next').addEventListener('click', () => go(1));
 $('dPrev').addEventListener('click', () => show(cur - 1));   // on the episode screen: the previous / next episode, like the arrow keys
 $('dNext').addEventListener('click', () => show(cur + 1));
 $('dBack').addEventListener('click', close);
-$('detail').addEventListener('pointermove', (ev) => {   // where the pointer is, -1..1 across the screen, for the layered pictures
-  const d = $('detail'); d.style.setProperty('--px', (ev.clientX / innerWidth * 2 - 1).toFixed(3)); d.style.setProperty('--py', (ev.clientY / innerHeight * 2 - 1).toFixed(3));
+addEventListener('pointermove', (ev) => {   // where the pointer is, -1..1 across the screen, for the layered pictures (the whole window: the clip layers sit outside #detail)
+  const d = $('detail'); if (d.classList.contains('hidden')) return; d.style.setProperty('--px', (ev.clientX / innerWidth * 2 - 1).toFixed(3)); d.style.setProperty('--py', (ev.clientY / innerHeight * 2 - 1).toFixed(3));
 });
 {
   const t = $('track'); let raf = 0, lock = 0;
