@@ -220,7 +220,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 
 <style>
 .detail{position:fixed;inset:0;z-index:4;background:#fff;overflow:hidden}
-.detail{--sw:min(26vw,46vh);--gap:7vw}
+.detail{--sw:min(38vw,64vh);--gap:7vw}
 /* opened from the room: the room stays behind the info card, and moving between episodes flies through it */
 .detail.inroom{background:transparent;pointer-events:none}
 .detail.inroom .strip{pointer-events:none;overflow:hidden}
@@ -270,8 +270,8 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail.noclip .d-nav .arrows button:hover{color:var(--ink)}
 @media(max-width:760px){
   .detail{overflow-y:auto}.detail .stage2{position:static;padding:124px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:20px}
-  .detail{--sw:min(74vw,360px);--gap:16px}
-  .strip{position:relative;inset:auto;width:calc(100% + 40px);margin-inline:-20px;height:var(--sw);padding-inline:calc(50% - var(--sw) / 2);scroll-padding-inline:calc(50% - var(--sw) / 2);flex:none}
+  .detail{--sw:min(88vw,440px);--gap:16px}
+  .strip{position:relative;inset:auto;width:calc(100% + 40px);margin-inline:-20px;height:var(--sw);padding-inline:calc((100vw - var(--sw)) / 2);scroll-padding-inline:calc((100vw - var(--sw)) / 2);flex:none}   /* the strip spans the screen: centre on it */
   .slide{scroll-snap-align:center}
   .d-foot{display:none}
   .d-nav{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 28px;width:max-content}
