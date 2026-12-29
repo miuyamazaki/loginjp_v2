@@ -88,6 +88,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .lens{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(4.5px);backdrop-filter:blur(4.5px);
   -webkit-mask-image:var(--m,none);mask-image:var(--m,none);-webkit-mask-composite:source-in;mask-composite:intersect;transition:opacity .3s}
 .stage.zoomed .lens{opacity:0}
+.stage .lens{display:none}   /* the gallery itself is shown sharp: no frosted glass (the Release view keeps its lens) */
 /* an episode's clip plays at the very back of the room, black and white, under every picture; where the
    pointer brushes, it breaks into big pixels */
 .stage .clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}   /* plays unseen: the soft layer shows it */
