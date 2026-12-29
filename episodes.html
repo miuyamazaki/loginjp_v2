@@ -44,7 +44,7 @@ header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thick
 .switch button:hover{color:var(--ink)}
 .switch .track{position:relative;width:30px;height:18px;min-height:0;padding:0;margin:0 4px;border-radius:9px;background:#efefef}
 .knob{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:var(--ink);transition:left .2s}
-.is-release .knob{left:17px}
+.is-release .knob,.is-index .knob{left:17px}
 header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
 @media(max-width:640px){header nav{order:3;flex:1 1 100%;justify-content:flex-end}}
 </style>
@@ -132,10 +132,10 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
     <div class="lens" aria-hidden="true"></div>
     <div class="tools" id="toolsList">
       <div class="tags" id="tagsList" role="group" aria-label="Jump"></div>
-      <div class="switch" role="group" aria-label="View" hidden>   <!-- Index / Release switch: hidden for now, the Release view is kept -->
-        <button data-view="list" aria-pressed="true">Index</button>
-        <button class="track" id="switch" aria-label="Switch between index and release"><span class="knob"></span></button>
-        <button data-view="release" aria-pressed="false">Release</button>
+      <div class="switch" role="group" aria-label="View">   <!-- Gallery (the room) / Index (the text list). The Release view is kept in the code, unused -->
+        <button data-view="list" aria-pressed="true">Gallery</button>
+        <button class="track" id="switch" aria-label="Switch between gallery and index"><span class="knob"></span></button>
+        <button data-view="index" aria-pressed="false">Index</button>
       </div>
     </div>
     <div class="empty hidden" id="emptyList">No episodes yet</div>
@@ -150,27 +150,39 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 </section>
 
 <style>
-.index{display:flex;flex-wrap:wrap;gap:24px;min-height:calc(100vh - 64px);padding:40px 24px 120px}
-.index .left{position:relative;flex:999 1 380px}
-.index .pin{position:sticky;top:64px;height:calc(100vh - 104px);min-height:400px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px}
-.preview{position:relative;width:min(440px,100%,calc(100vh - 260px));aspect-ratio:1}
-.index ol{flex:1 1 560px;max-width:640px;list-style:none;margin:0;padding:0}
-.index li a,.index .head{display:grid;grid-template-columns:110px minmax(0,1fr) 90px;align-items:center;min-height:26px;text-decoration:none;color:var(--soft)}
-.index .head{min-height:28px;color:var(--mute);border-bottom:1px solid var(--line);margin-bottom:6px}
-.index li a.on,.index li a:hover,.index li a:focus-visible{color:var(--ink)}
-.index .r{text-align:right}
-@media(max-width:700px){.index .pin{height:auto;min-height:0;position:static;gap:16px}.preview{display:none}.index li a,.index .head{grid-template-columns:76px minmax(0,1fr) 72px;min-height:36px}}
+/* Index: a plain text list of every set, newest on top. Hovering a line shows its picture over the page. */
+.index{position:relative;min-height:calc(100vh - 64px);padding:0 24px 120px;font:400 11px/13px var(--mono);letter-spacing:.02em}
+.index .tools{position:sticky;top:var(--hh,64px);z-index:3;padding:12px 0;background:rgba(255,255,255,.92)}
+.index .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:16px;padding-top:28px}
+.index .label{grid-column:1;color:var(--ink)}
+.index ol{grid-column:2 / -1;list-style:none;margin:0;padding:0}
+.index li a{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;text-decoration:none;color:var(--ink)}
+.index li a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.index li a:hover,.index li a:focus-visible,.index li a.on{background:var(--ink);color:#fff;outline:none}
+.index .head{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:16px;color:var(--mute);margin-bottom:13px}
+.index .none{color:var(--mute)}
+.peek{position:fixed;z-index:4;left:50%;top:calc(50% + var(--hh,64px) / 2);width:min(46vw,62vh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
+.peek.on{opacity:1}
+.peek .photo{position:absolute;inset:0;background:center/contain no-repeat}
+.peek .photo.full{background-size:cover}
+@media(max-width:700px){
+  .index .grid{grid-template-columns:1fr;padding-top:16px}
+  .index .label{margin-bottom:13px}
+  .index ol{grid-column:1}
+  .index li a,.index .head{grid-template-columns:52px minmax(0,1.4fr) minmax(0,1fr) 64px;line-height:28px}
+  .index .c-yr{display:none}
+  .peek{display:none}
+}
 </style>
 <section class="index hidden" id="index" aria-label="Episode index">
-  <div class="left">
-    <div class="pin">
-      <div class="tags" id="tagsIndex" role="group" aria-label="Jump"></div>
-      <div class="preview" id="preview" aria-hidden="true"></div>
-    </div>
+  <div class="tools" id="toolsIndex"><div class="tags" id="tagsIndex" role="group" aria-label="Jump"></div></div>
+  <div class="grid">
+    <div class="label" id="indexLabel">Episodes</div>
+    <ol id="rows">
+      <li class="head" aria-hidden="true"><span>No.</span><span>Shoten</span><span>DJ</span><span>Month</span><span class="c-yr">Year</span></li>
+    </ol>
   </div>
-  <ol id="rows">
-    <li class="head" aria-hidden="true"><span>No.</span><span>Shoten</span><span class="r">Date</span></li>
-  </ol>
+  <div class="peek" id="preview" aria-hidden="true"></div>
 </section>
 
 <style>
@@ -316,7 +328,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','
 const FULL = new Set([1,4,5,6,9,10,11,12,14,15,16,19,21,22,23,24,25,27,29,30,31,32,34,35,37]);   // full-frame photos (the rest are cut-outs on white)
 const art = (e) => e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
 
-let tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
+let fromIndex = 0, tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
 const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');
 
 function geo(){
@@ -391,9 +403,10 @@ function rows(){
   ol.innerHTML = '';
   ol.appendChild(head);
   ol.insertAdjacentHTML('beforeend', list.map((e,i) =>
-    `<li><a href="#" data-i="${i}"><span>(EP #${e.num})</span><span>${esc(e.name)}</span><span class="r">${esc(e.date)}</span></a></li>`).join('') ||
-    '<li class="head" style="border:0;color:var(--mute)">No episodes yet</li>');
-  $('preview').innerHTML = '';
+    `<li><a href="#" data-i="${i}"><span>EP #${e.num}</span><span>${esc(e.name)}</span><span>${esc((window.LOGINJP.DJS || {})[e.n] || '—')}</span><span>${esc(e.date.split(' ')[0])}</span><span class="c-yr">${esc(e.date.split(' ').pop())}</span></a></li>`).join('') ||
+    '<li class="none">No episodes yet</li>');
+  $('indexLabel').textContent = list.length ? `Episodes (${list[0].num} – ${list[list.length - 1].num})` : 'Episodes';
+  $('preview').innerHTML = ''; $('preview').classList.remove('on');
 }
 
 function layout(){
@@ -651,7 +664,8 @@ function setView(v){
   $('index').classList.toggle('hidden', v !== 'index');
   $('release').classList.toggle('hidden', v !== 'release');
   document.querySelectorAll('.switch [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
-  $(v === 'release' ? 'toolsRelease' : 'toolsList').appendChild(document.querySelector('.switch'));   // the switch sits at the right end of the tools row
+  $({release:'toolsRelease', index:'toolsIndex'}[v] || 'toolsList').appendChild(document.querySelector('.switch'));   // the switch sits at the right end of the tools row
+  if (v === 'index') $('index').style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
   scrollTo({top:0, behavior:'instant'});
   if (v === 'list'){ layout(); scrollTo({top: home(), behavior:'instant'}); }
   if (v === 'release') release.start(); else release.stop();
@@ -798,7 +812,13 @@ function close(){
   if (view === 'list' && list.length){
     zoomClose(); clearTimeout(landT); d.classList.remove('landed');
     d.classList.remove('fadein'); d.classList.add('fadeout');
-    setTimeout(() => { d.classList.add('hidden'); d.classList.remove('fadeout', 'inroom', 'landed'); }, 280);
+    setTimeout(() => { d.classList.add('hidden'); d.classList.remove('fadeout', 'inroom', 'landed');
+      if (fromIndex){   // opened from the Index: go back to it, at the line of the episode the reader stopped at
+        fromIndex = 0; setView('index');
+        const a = $('rows').querySelector(`a[data-i="${cur}"]`);
+        if (a){ a.scrollIntoView({block:'center', behavior:'instant'}); a.focus({preventScroll:true, focusVisible:false}); unpeek(); }
+      }
+    }, 280);
     document.body.style.overflow = '';
     const t = tiles[cur]; if (t) t.focus({preventScroll:true});
     return;
@@ -822,7 +842,12 @@ document.addEventListener('click', (ev) => {
     return;
   }
   const row = ev.target.closest('#rows a[data-i]');
-  if (row){ ev.preventDefault(); open(list[+row.dataset.i]); }
+  if (row){   // a line in the Index opens the same episode screen as the gallery; closing it comes back to the Index
+    ev.preventDefault(); unpeek();
+    const e = list[+row.dataset.i]; fromIndex = e.n;
+    setView('list');
+    requestAnimationFrame(() => zoomOpen(e));
+  }
 });
 const hover = (ev) => {
   const row = ev.target.closest('#rows a[data-i]');
@@ -830,11 +855,14 @@ const hover = (ev) => {
   $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on'));
   row.classList.add('on');
   $('preview').innerHTML = art(list[+row.dataset.i]);
+  $('preview').classList.add('on');
 };
+const unpeek = () => { $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on')); $('preview').innerHTML = ''; $('preview').classList.remove('on'); };
 $('rows').addEventListener('mouseover', hover);
 $('rows').addEventListener('focusin', hover);
-$('rows').addEventListener('mouseleave', () => { $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on')); $('preview').innerHTML = ''; });
-const VIEWS = ['list','release'];   // "Index" in the header is the sideways carousel ('list')
+$('rows').addEventListener('mouseout', (ev) => { const a = ev.target.closest('a[data-i]'); if (a && !a.contains(ev.relatedTarget)) unpeek(); });   // only while the pointer is on a line
+$('rows').addEventListener('focusout', unpeek);
+const VIEWS = ['list','index'];   // Gallery (the room) and Index (the text list)
 $('switch').addEventListener('click', () => setView(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]));
 document.querySelectorAll('.switch [data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('prev').addEventListener('click', () => go(-1));
