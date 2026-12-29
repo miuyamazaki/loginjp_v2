@@ -79,6 +79,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
+.cyl .tile .photo:not(.full),.detail .slide .photo:not(.full){background-color:transparent}   /* cut-outs float with no box */
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:#fff center/cover no-repeat}
