@@ -85,7 +85,6 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile .photo:not(.full),.detail .slide .photo:not(.full){background-color:transparent}   /* cut-outs float with no box */
 .cyl .tile .photo,.cyl .tile .disc{filter:blur(var(--b,0px));transition:filter .35s ease}   /* like real vision: sharp in the middle of the screen, softer towards the edges (--b is set per picture in update()) ... */
 .cyl .tile.lit .photo,.cyl .tile.lit .disc,.cyl .tile:hover .photo,.cyl .tile:focus-visible .photo,.cyl .tile:hover .disc,.stage.zoomed .tile .photo{filter:none}   /* ...and clears under the pointer, and when you zoom into it */
-@media (hover:none){.cyl .tile .photo,.cyl .tile .disc{filter:none}}   /* phones have no hover: keep them sharp */
 /* the lens: the whole gallery is seen through frosted glass, and the pointer wipes it clear like a soft
    brush, leaving a short trail that fogs over again. On touch screens the middle stays clear. */
 .lens{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(4.5px);backdrop-filter:blur(4.5px);
