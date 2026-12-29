@@ -201,7 +201,10 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail.inroom .card,.detail.inroom .d-foot{pointer-events:auto}
 .detail .stage2{position:absolute;inset:64px 0 56px 0}
 .detail .clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .6s ease}
-.detail .clip{mix-blend-mode:multiply;filter:grayscale(1) blur(3px);transform:scale(1.02)}   /* scaled a touch so the blur has no soft edge */   /* blends into the room like Multiply in Photoshop */
+.detail .clip{mix-blend-mode:multiply;filter:grayscale(1)}
+/* frosted over the clip too, the pointer wipes it clear (same brush as the room) */
+.detail .lens{z-index:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease}
+.detail .clip.on + .lens{opacity:1}   /* blends into the room like Multiply in Photoshop */
 .detail .clip.on{opacity:.75}
 .strip{position:absolute;inset:0;display:flex;align-items:center;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(30% - var(--sw) / 2) calc(70% - var(--sw) / 2);scroll-padding-inline:calc(30% - var(--sw) / 2);overscroll-behavior-x:contain;cursor:grab}
 .strip::-webkit-scrollbar{display:none}
@@ -237,6 +240,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 </style>
 <div class="detail hidden" id="detail" role="dialog" aria-modal="true" aria-labelledby="dName">
   <video class="clip" id="dClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="lens" aria-hidden="true"></div>
   <div class="stage2">
     <div class="strip" id="track" aria-label="Episodes, scroll sideways"></div>
     <div class="card">
@@ -490,6 +494,7 @@ function zoomTarget(i, at){
   document.documentElement.addEventListener('pointerleave', () => { head = null; kick(); });
   addEventListener('resize', kick);
   new MutationObserver(kick).observe(document.body, {attributes: true, attributeFilter: ['class']});   // switching views
+  window.lensKick = kick;
   kick();
 }
 function sharpen(i){ tiles.forEach((t, k) => t.classList.toggle('sharp', k === i)); }   // the episode you open stays clear
@@ -570,6 +575,7 @@ function clip(e){   // the episode's looping clip, faint, behind the picture and
   if (v.getAttribute('src') !== u){ v.src = u; }
   const p = v.play(); if (p) p.catch(() => {});
   v.classList.add('on');
+  if (window.lensKick) requestAnimationFrame(window.lensKick);
 }
 function card(i){
   cur = Math.max(0, Math.min(list.length - 1, i));
