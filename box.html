@@ -232,8 +232,8 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card .bts{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 12px;background:var(--ink);color:#fff;font:500 11px var(--sans);text-transform:uppercase;text-decoration:none}
 .card .bts span:last-child{font-size:16px;transition:transform .2s}
 .card .bts:hover span:last-child{transform:translateX(4px)}
-/* desktop: the info box at 1.5x, a little further left; it shrinks back only if it would reach the picture */
-@media(min-width:761px){ .card{transform:translateY(-50%) scale(var(--cz,1.5));transform-origin:right center;right:var(--cr,3.5vw)} }
+/* desktop: the info box at 1.2x, a little further left; it shrinks back only if it would reach the picture */
+@media(min-width:761px){ .card{transform:translateY(-50%) scale(var(--cz,1.2));transform-origin:right center;right:var(--cr,3.5vw)} }
 .d-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:flex-end;font:500 11px var(--sans)}
 .d-foot a{text-decoration:none}
 @media(max-width:760px){
@@ -599,13 +599,13 @@ function clip(e){   // the episode's looping clip, faint, behind the picture and
   if (!pixRaf) pixRaf = requestAnimationFrame(pixLoop);
   if (window.lensKick) requestAnimationFrame(window.lensKick);
 }
-function sizeCard(){   // 1.5x, unless that would run into the big picture on the left
+function sizeCard(){   // 1.2x, unless that would run into the big picture on the left
   const W = innerWidth, H = innerHeight, d = $('detail');
   if (W <= 760){ d.style.removeProperty('--cz'); d.style.removeProperty('--cr'); return; }
   const sw = Math.min(W * .44, H * .62), picR = W * .3 + sw / 2;
   const right = Math.max(24, W * .035), room = W - picR - right - Math.max(32, W * .03);
   const base = Math.min(420, W - 48);
-  d.style.setProperty('--cz', Math.max(1, Math.min(1.5, room / base)).toFixed(3));
+  d.style.setProperty('--cz', Math.max(1, Math.min(1.2, room / base)).toFixed(3));
   d.style.setProperty('--cr', right + 'px');
 }
 addEventListener('resize', sizeCard); sizeCard();
