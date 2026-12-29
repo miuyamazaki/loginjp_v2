@@ -92,6 +92,11 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .stage .clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}   /* plays unseen: the soft layer shows it */
 .stage .soft{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .stage .soft.on{opacity:1}
+/* the clear spot: where the pointer rests on a clip-only screen (EP 36), the clip comes into focus there */
+.stage .sharp{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;
+  -webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%);
+          mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%)}
+.stage.clearspot,.stage.clearspot *{cursor:pointer!important}
   /* the clip is drawn very small and stretched to the screen: a deep, dreamy soft focus in full colour, cheap to play */
 /* fine film grain over it, speckled like an old print, shifting a few times a second */
 .stage .grain{position:absolute;inset:-12%;pointer-events:none;opacity:0;transition:opacity .6s ease;mix-blend-mode:overlay;
@@ -118,6 +123,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
   <div class="stage">
     <video class="clip" id="dClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
     <canvas class="soft" id="dSoft" aria-hidden="true"></canvas>
+    <canvas class="sharp" id="dSharp" aria-hidden="true"></canvas>
     <div class="grain" id="dPix" aria-hidden="true"></div>
     <div class="view3d" id="view3d"><div class="cyl" id="cyl"></div></div>
     <div class="lens" aria-hidden="true"></div>
@@ -659,8 +665,42 @@ function softLoop(){   // the clip drawn at 1/18 size, soft and saturated; CSS s
     const x = c.getContext('2d'); x.filter = 'blur(1.6px) saturate(1.55) brightness(1.12) contrast(1.04)';
     x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
   }
+  sharpen(v);
   softRaf = requestAnimationFrame(softLoop);
 }
+// Rest the pointer on one spot of a clip-only screen and the clip comes clear there, the spot opening slowly;
+// move on and it melts back into the blur. A click inside the clear spot opens the set on YouTube.
+const dwell = {x: 0, y: 0, t: 0, on: false, k: 0, cx: 0, cy: 0, last: 0};
+addEventListener('pointermove', (ev) => {
+  if (ev.pointerType === 'touch') return;
+  dwell.on = true;
+  if (Math.hypot(ev.clientX - dwell.x, ev.clientY - dwell.y) > 22){ dwell.x = ev.clientX; dwell.y = ev.clientY; dwell.t = performance.now(); }
+});
+document.addEventListener('pointerleave', () => { dwell.on = false; });
+const clearHere = () => { const d = $('detail'); return d.classList.contains('nopic') && d.classList.contains('landed') && !d.classList.contains('hidden'); };
+function sharpen(v){
+  const c = $('dSharp'), now = performance.now(), dt = Math.min(64, now - (dwell.last || now)); dwell.last = now;
+  const want = clearHere() && dwell.on && now - dwell.t > 380 ? 1 : 0;
+  dwell.k = want ? Math.min(1, dwell.k + dt / 1100) : Math.max(0, dwell.k - dt / 380);   // opens slowly, closes quickly
+  if (want){ dwell.cx = dwell.x; dwell.cy = dwell.y; }                                       // a closing spot stays where it was
+  stage.classList.toggle('clearspot', dwell.k > .45);
+  if (dwell.k <= 0){ if (c.style.opacity !== '0') c.style.opacity = '0'; return; }
+  const r = c.getBoundingClientRect(), W = Math.ceil(r.width / 1.5), H = Math.ceil(r.height / 1.5);
+  if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+  if (v.readyState >= 2 && v.videoWidth){
+    const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
+    const x = c.getContext('2d'); x.filter = 'saturate(1.15)'; x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  const e = 1 - Math.pow(1 - dwell.k, 3);
+  c.style.setProperty('--x', `${dwell.cx - r.left}px`); c.style.setProperty('--y', `${dwell.cy - r.top}px`);
+  c.style.setProperty('--r', `${Math.round(70 + 190 * e)}px`); c.style.opacity = e.toFixed(3);
+}
+addEventListener('click', (ev) => {
+  if (!clearHere() || dwell.k <= .45 || (ev.target.closest && ev.target.closest('.bx,.back,header,a,button'))) return;
+  if (Math.hypot(ev.clientX - dwell.cx, ev.clientY - dwell.cy) > 70 + 190 * dwell.k * .7) return;
+  ev.stopPropagation(); ev.preventDefault();
+  window.open($('dPlay').href, '_blank', 'noopener');
+}, true);
 function clip(e){   // the episode's looping clip, at the back of the room
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
   stage.classList.toggle('clipping', !!u); $('detail').classList.toggle('noclip', !u);
