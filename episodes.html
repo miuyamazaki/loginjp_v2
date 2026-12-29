@@ -93,7 +93,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .stage .clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}   /* plays unseen: the soft layer shows it */
 .stage .soft{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .stage .soft.on{opacity:1}
-/* the clear spot: where the pointer rests on a clip-only screen (EP 36), the clip comes into focus there */
+/* the clear spot: where the pointer rests on an episode screen with a clip, the clip comes into focus there */
 .stage .sharp{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;
   -webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%);
           mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%)}
@@ -669,7 +669,7 @@ function softLoop(){   // the clip drawn at 1/18 size, soft and saturated; CSS s
   sharpen(v);
   softRaf = requestAnimationFrame(softLoop);
 }
-// Rest the pointer on one spot of a clip-only screen and the clip comes clear there, the spot opening slowly;
+// Rest the pointer on one spot of an episode screen with a clip and the clip comes clear there, the spot opening slowly;
 // move on and it melts back into the blur. A click inside the clear spot opens the set on YouTube.
 const dwell = {x: 0, y: 0, t: 0, on: false, k: 0, cx: 0, cy: 0, last: 0};
 addEventListener('pointermove', (ev) => {
@@ -678,7 +678,7 @@ addEventListener('pointermove', (ev) => {
   if (Math.hypot(ev.clientX - dwell.x, ev.clientY - dwell.y) > 22){ dwell.x = ev.clientX; dwell.y = ev.clientY; dwell.t = performance.now(); }
 });
 document.addEventListener('pointerleave', () => { dwell.on = false; });
-const clearHere = () => { const d = $('detail'); return d.classList.contains('nopic') && d.classList.contains('landed') && !d.classList.contains('hidden'); };
+const clearHere = () => { const d = $('detail'); return stage.classList.contains('clipping') && d.classList.contains('landed') && !d.classList.contains('hidden'); };   // any episode with a clip
 function sharpen(v){
   const c = $('dSharp'), now = performance.now(), dt = Math.min(64, now - (dwell.last || now)); dwell.last = now;
   const want = clearHere() && dwell.on && now - dwell.t > 380 ? 1 : 0;
