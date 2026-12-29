@@ -83,9 +83,12 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile:has(.back){transform-style:preserve-3d}
 .cyl .tile .photo.back{transform:translateZ(calc(var(--gap, 12px) * -1))}
 .photo.back{background-size:contain!important;background-color:transparent!important}
-.detail .slide .photo.back,.detail .slide .photo.back + .photo{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.detail .slide .photo.back{transform:scale(.97)}   /* on the episode screen the photo stays put... */
-.detail .slide .photo.back + .photo{transform:translate(calc(var(--px,0) * 16px), calc(var(--py,0) * 16px))}   /* ...and the cut-out on top follows the pointer a little */
+/* on the episode screen the two layers tilt together to face the pointer, like a card in 3D, the photo a little way
+   behind the cut-out; they turn about their own centre, so the picture always stays in the middle of the page */
+.detail .slide:has(.back){perspective:1100px}
+.detail .slide .photo.back,.detail .slide .photo.back + .photo{transition:transform .6s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.detail .slide .photo.back{transform:rotateX(calc(var(--py,0) * -9deg)) rotateY(calc(var(--px,0) * 12deg)) translateZ(-40px) scale(1.04)}
+.detail .slide .photo.back + .photo{transform:rotateX(calc(var(--py,0) * -9deg)) rotateY(calc(var(--px,0) * 12deg)) translateZ(30px)}
 .cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
