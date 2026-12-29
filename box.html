@@ -222,9 +222,9 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card{position:absolute;inset:0;pointer-events:none;font:700 15px/1 var(--sans);text-transform:uppercase;letter-spacing:-.01em}
 .detail.inroom .card{pointer-events:none}
 .card .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.card .bl,.card .br{position:absolute;top:50%;display:flex;gap:6px;align-items:stretch;transform:translateY(-50%)}
-.card .bl{right:calc(50% + var(--sw) / 2 + 40px)}
-.card .br{left:calc(50% + var(--sw) / 2 + 40px);flex-wrap:wrap;width:max-content;max-width:calc(50% - var(--sw) / 2 - 64px)}
+.card .bl,.card .br{position:absolute;left:24px;display:flex;gap:6px;align-items:stretch}   /* top left corner, level with the close box */
+.card .bl{top:8px}
+.card .br{top:50px}
 .card .bx{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 13px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);text-decoration:none;white-space:nowrap;box-sizing:border-box;transition:background .15s,color .15s}
 .card .sq{width:36px;padding:0;justify-content:center}
 .card a.bx:hover,.card a.bx:focus-visible,.card button.bx:hover,.card button.bx:focus-visible{background:var(--ink);color:#fff;outline:0}
