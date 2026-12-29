@@ -236,9 +236,10 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .names span{position:absolute;white-space:nowrap;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.35);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;animation:name 1.4s step-end forwards}
 .detail.noclip .names span{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.9)}   /* no clip behind: dark text on the white room */
-/* two typefaces, mixed: Helvetica Neue and Garamond; in Japanese, Yu Gothic and Yu Mincho */
+/* typefaces, mixed: Helvetica Neue, Garamond and IBM Plex Mono; in Japanese, Yu Gothic and Yu Mincho */
 .names .f0{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
 .names .f1{font-family:Garamond,"EB Garamond","Adobe Garamond Pro",Georgia,serif;font-weight:400;letter-spacing:0}
+.names .f2{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:400;letter-spacing:.02em}
 .names .ja{letter-spacing:0}
 .names .ja.f0{font-family:"Yu Gothic",YuGothic,"Hiragino Sans",Meiryo,sans-serif;font-weight:500}
 .names .ja.f1{font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN","MS PMincho",serif;font-weight:500}
@@ -677,7 +678,7 @@ addEventListener('pointermove', (ev) => {
   const sp = document.createElement('span');
   sp.textContent = useJa ? ja : e.name;
   const pick = (n) => Math.floor(Math.random() * n);
-  sp.className = (useJa ? 'ja ' : '') + 'f' + pick(2);            // one of the two typefaces
+  sp.className = useJa ? 'ja f' + pick(2) : 'f' + pick(3);          // one of the typefaces (Plex Mono has no Japanese)
   sp.style.fontSize = [14, 20, 30, 44][pick(4)] + 'px';            // and one of four sizes
   sp.style.left = (ev.clientX - r.left + 8) + 'px'; sp.style.top = (ev.clientY - r.top - 10) + 'px';
   sp.addEventListener('animationend', () => sp.remove());
