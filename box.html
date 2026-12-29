@@ -79,6 +79,13 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
 .cyl{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .cyl .tile{backface-visibility:hidden;cursor:pointer}
+/* two layers: the photo sits a little way behind the cut-out (--gap, set in layout()), so they part as the room turns */
+.cyl .tile:has(.back){transform-style:preserve-3d}
+.cyl .tile .photo.back{transform:translateZ(calc(var(--gap, 12px) * -1))}
+.photo.back{background-size:contain!important;background-color:transparent!important}
+.detail .slide .photo.back,.detail .slide .photo.back + .photo{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.detail .slide .photo.back{transform:translate(calc(var(--px,0) * -10px), calc(var(--py,0) * -10px)) scale(.97)}   /* on the episode screen the layers drift apart with the pointer */
+.detail .slide .photo.back + .photo{transform:translate(calc(var(--px,0) * 10px), calc(var(--py,0) * 10px))}
 .cyl .echo{display:block}
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
@@ -322,15 +329,16 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 <script src="data/episodes.js"></script>
 <script>
 {
-const {EPS, GENRE, PHOTOS} = window.LOGINJP;   // episode list lives in data/episodes.js
+const {EPS, GENRE, PHOTOS, BACKS = {}} = window.LOGINJP;   // episode list lives in data/episodes.js
 const TAGS = [['all','All'],['house','House'],['hiphop','Hip Hop'],['techno','Techno'],['ambient','Ambient']];
 const STEP = 80;
 
-const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||''}));
+const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||'', back:BACKS[n]||''}));
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FULL = new Set([1,4,5,6,9,10,11,12,14,15,16,19,21,22,23,24,25,27,29,30,31,32,34,35,37]);   // full-frame photos (the rest are cut-outs on white)
-const art = (e) => e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>';
+const art = (e) => (e.back ? `<span class="photo back" style="background-image:url('${esc(e.back)}')"></span>` : '') +   // the photo behind a cut-out, when there is one
+  (e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')"></span>` : '<span class="disc"></span>');
 
 let fromIndex = 0, tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
 const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');
@@ -427,6 +435,7 @@ function layout(){
   const sz = g.c * .97;
   cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
+  cyl.style.setProperty('--gap', (sz * .16).toFixed(1) + 'px');   // space between the photo and its cut-out
   litI = -1;
   update();
 }
@@ -921,6 +930,9 @@ $('next').addEventListener('click', () => go(1));
 $('dPrev').addEventListener('click', () => show(cur - 1));   // on the episode screen: the previous / next episode, like the arrow keys
 $('dNext').addEventListener('click', () => show(cur + 1));
 $('dBack').addEventListener('click', close);
+$('detail').addEventListener('pointermove', (ev) => {   // where the pointer is, -1..1 across the screen, for the layered pictures
+  const d = $('detail'); d.style.setProperty('--px', (ev.clientX / innerWidth * 2 - 1).toFixed(3)); d.style.setProperty('--py', (ev.clientY / innerHeight * 2 - 1).toFixed(3));
+});
 {
   const t = $('track'); let raf = 0, lock = 0;
   t.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(t.scrollLeft / slideStep()); if (i !== cur) card(i); }); }, {passive:true});
