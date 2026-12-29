@@ -391,7 +391,9 @@ function wrap(){
 
 // Free look: the camera turns any way you like. Scroll or drag to turn, drag up and down to look at the
 // ceiling and floor. The episode nearest the middle of the view is the one in focus.
-const cam = {yaw:0, pitch:0, ty:0, tp:0, ox:0, oy:0, oz:0, tx:0, tyy:0, tz:0};   // o*: how far the camera has moved in towards a tile
+const cam = {yaw:0, pitch:0, ty:0, tp:0, ox:0, oy:0, oz:0, tx:0, tyy:0, tz:0, fz:0, tfz:0};   // o*: how far the camera has moved in towards a tile; fz: pinch zoom
+const spin = {y:0, p:0};   // glide after a drag or a flick (degrees per ms), like a map
+const clampP = (p) => Math.max(-80, Math.min(80, p));
 let focusI = 0;
 const D2R = Math.PI / 180;
 function toCam(x, y, z, cy, sy, cp, sp){
@@ -404,9 +406,9 @@ function update(){
   const g = geo(), N = list.length;
   if (slots.length !== N) return;
   const cy = Math.cos(cam.yaw * D2R), sy = Math.sin(cam.yaw * D2R), cp = Math.cos(cam.pitch * D2R), sp = Math.sin(cam.pitch * D2R);
-  cyl.style.transform = `translate3d(${cam.ox.toFixed(1)}px,${cam.oy.toFixed(1)}px,${(g.P + cam.oz).toFixed(1)}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
+  cyl.style.transform = `translate3d(${cam.ox.toFixed(1)}px,${cam.oy.toFixed(1)}px,${(g.P + cam.oz + cam.fz).toFixed(1)}px) rotateX(${cam.pitch.toFixed(2)}deg) rotateY(${(-cam.yaw).toFixed(2)}deg)`;
   const front = (x, y, z) => toCam(x, y, z, cy, sy, cp, sp)[2] < -g.c * .6;   // tiles behind you are hidden
-  cyl.querySelectorAll('.echo').forEach(t => { t.style.visibility = front(+t.dataset.x, +t.dataset.y, +t.dataset.z) ? 'visible' : 'hidden'; });
+  (cyl._echo && cyl._echo[0] && cyl._echo[0].isConnected ? cyl._echo : (cyl._echo = [...cyl.querySelectorAll('.echo')])).forEach(t => { t.style.visibility = front(+t.dataset.x, +t.dataset.y, +t.dataset.z) ? 'visible' : 'hidden'; });
   let best = -2;
   slots.forEach((o, i) => { const v = toCam(o.x, o.y, o.z, cy, sy, cp, sp), c = -v[2] / Math.hypot(...v); if (c > best){ best = c; focusI = i; } });   // the episode nearest the middle of the view
   tiles.forEach((t,i) => {
@@ -426,6 +428,7 @@ function pos(){ return focusI; }
 // turn to face episode i: the nearest way round, tilting to its height
 function face(i, at){
   const o = at || slots[i]; if (!o) return;
+  spin.y = spin.p = 0;
   let d = ((o.th - cam.ty) % 360 + 540) % 360 - 180;
   cam.ty += d;
   cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
@@ -438,10 +441,16 @@ function go(d){   // the arrows sweep round the room, left to right, top to bott
 }
 let lastT = performance.now();
 (function loop(now = performance.now()){
-  const a = 1 - Math.exp(-Math.min(64, now - lastT) / 110); lastT = now;   // time-based easing: the same speed on any screen
-  const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch, dx = cam.tx - cam.ox, dv = cam.tyy - cam.oy, dz = cam.tz - cam.oz;
-  if (Math.abs(dy) > .01 || Math.abs(dp) > .01 || Math.abs(dx) + Math.abs(dv) + Math.abs(dz) > .1){
-    cam.yaw += dy * a; cam.pitch += dp * a; cam.ox += dx * a; cam.oy += dv * a; cam.oz += dz * a; update();
+  const dt = Math.min(64, now - lastT), a = 1 - Math.exp(-dt / 110); lastT = now;   // time-based easing: the same speed on any screen
+  if (spin.y || spin.p){   // still gliding from a flick: keep turning, slowing down
+    cam.ty += spin.y * dt; cam.tp = clampP(cam.tp + spin.p * dt); cam.yaw = cam.ty; cam.pitch = cam.tp;
+    const k = Math.exp(-dt / 350); spin.y *= k; spin.p *= k;
+    if (Math.abs(spin.y) + Math.abs(spin.p) < .002) spin.y = spin.p = 0;
+    update();
+  }
+  const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch, dx = cam.tx - cam.ox, dv = cam.tyy - cam.oy, dz = cam.tz - cam.oz, df = cam.tfz - cam.fz;
+  if (Math.abs(dy) > .01 || Math.abs(dp) > .01 || Math.abs(dx) + Math.abs(dv) + Math.abs(dz) + Math.abs(df) > .1){
+    cam.yaw += dy * a; cam.pitch += dp * a; cam.ox += dx * a; cam.oy += dv * a; cam.oz += dz * a; cam.fz += df * a; update();
   }
   requestAnimationFrame(loop);
 })();
@@ -509,7 +518,7 @@ let zoomAt = null;   // the copy of the episode that was clicked, when it was a 
 function zoomOpen(e, at){
   const i = list.indexOf(e);
   if (view !== 'list' || zooming || !slots[i]) return open(e);
-  zooming = true;
+  zooming = true; spin.y = spin.p = 0; cam.tfz = cam.fz = 0;   // the fly-in is worked out from the normal view
   zoomAt = at && at.w != null ? at : null;
   const t = zoomTarget(i, zoomAt);
   sharpen(i);
@@ -526,25 +535,66 @@ function zoomClose(){
   stage.classList.remove('zoomed');
   return true;
 }
+// Moving round the room works like a map: drag (or swipe) in any direction and it follows your hand, then glides
+// on when you let go; two-finger scroll on a trackpad looks round both ways; pinch (or ctrl + wheel) zooms in and out.
+const roomFree = () => view === 'list' && !zooming && $('detail').classList.contains('hidden');
+const degPx = () => 90 / geo().P * .9;                             // degrees per pixel of movement
+function zoomBy(d){ const P = geo().P; cam.tfz = cam.fz = Math.max(-P * .25, Math.min(P * .6, cam.fz + d)); update(); }
 stage.addEventListener('wheel', (ev) => {
-  if (view !== 'list' || zooming || !$('detail').classList.contains('hidden')) return;
+  if (!roomFree()) return;
   ev.preventDefault();
-  cam.ty += (ev.deltaY + ev.deltaX) * .12;
+  spin.y = spin.p = 0;
+  if (ev.ctrlKey){ zoomBy(-ev.deltaY * geo().P * .006); return; }                       // pinch on a trackpad
+  const mouse = ev.deltaMode === 1 || (ev.deltaX === 0 && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
+  if (mouse){ cam.ty += ev.deltaY * .12; return; }                                         // a mouse wheel: turn, eased
+  const s = degPx();                                                                       // a trackpad: follow the fingers
+  cam.ty = cam.yaw = cam.ty + ev.deltaX * s;
+  cam.tp = cam.pitch = clampP(cam.tp - ev.deltaY * s);
+  update();
 }, {passive:false});
 {
-  let drag = null, dragged = false;
-  const v3 = $('view3d');
-  v3.addEventListener('pointerdown', (ev) => { if (view !== 'list' || zooming || !$('detail').classList.contains('hidden')) return; drag = {x:ev.clientX, y:ev.clientY, yaw:cam.ty, pitch:cam.tp}; dragged = false; });
-  addEventListener('pointermove', (ev) => {
-    if (!drag) return;
-    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
-    if (!dragged && Math.hypot(dx, dy) < 5) return;
-    dragged = true; v3.classList.add('drag');
-    const s = 90 / geo().P * .9;                                   // degrees per pixel
-    cam.ty = drag.yaw - dx * s;
-    cam.tp = Math.max(-80, Math.min(80, drag.pitch + dy * s));
+  let dragged = false, last = null, samples = [], pinch = 0;
+  const v3 = $('view3d'), pts = new Map();
+  v3.addEventListener('pointerdown', (ev) => {
+    if (!roomFree()) return;
+    pts.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+    spin.y = spin.p = 0; cam.ty = cam.yaw; cam.tp = cam.pitch;                              // catch the room where it is
+    if (pts.size === 1){ last = {x:ev.clientX, y:ev.clientY, t:performance.now()}; samples = []; dragged = false; }
+    if (pts.size === 2){ const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); }
   });
-  addEventListener('pointerup', () => { drag = null; v3.classList.remove('drag'); });
+  addEventListener('pointermove', (ev) => {
+    if (!pts.has(ev.pointerId)) return;
+    pts.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+    if (pts.size === 2){                                                                    // two fingers: pinch to zoom
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomBy((d - pinch) * 1.2); pinch = d; dragged = true; return;
+    }
+    if (!last) return;
+    const dx = ev.clientX - last.x, dy = ev.clientY - last.y;
+    if (!dragged){ if (Math.hypot(dx, dy) < 5) return; dragged = true; v3.classList.add('drag'); }
+    const s = degPx();
+    cam.ty = cam.yaw = cam.ty - dx * s;
+    cam.tp = cam.pitch = clampP(cam.tp + dy * s);
+    const t = performance.now(), gap = Math.max(4, t - (last.t || t - 16));
+    last = {x:ev.clientX, y:ev.clientY, t};
+    samples.push({t, dt: Math.min(gap, 60), y:-dx * s, p:dy * s}); while (samples.length && t - samples[0].t > 120) samples.shift();
+    update();
+  });
+  const up = (ev) => {
+    if (!pts.has(ev.pointerId)) return;
+    pts.delete(ev.pointerId);
+    if (pts.size === 1){ const [p] = [...pts.values()]; last = {x:p.x, y:p.y, t:performance.now()}; samples = []; return; }   // pinch ended, keep dragging
+    if (pts.size) return;
+    v3.classList.remove('drag');
+    const t = performance.now(), recent = samples.filter(q => t - q.t < 120);
+    if (dragged && recent.length && t - recent[recent.length - 1].t < 100){             // let go while moving: glide on
+      const span = recent.reduce((s, q) => s + q.dt, 0);
+      spin.y = Math.max(-1.2, Math.min(1.2, recent.reduce((s, q) => s + q.y, 0) / span));
+      spin.p = Math.max(-1.2, Math.min(1.2, recent.reduce((s, q) => s + q.p, 0) / span));
+    }
+    last = null; samples = [];
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('click', (ev) => { if (dragged){ dragged = false; ev.stopPropagation(); ev.preventDefault(); } }, true);   // a drag is not a click
 }
 
@@ -747,6 +797,10 @@ document.addEventListener('keydown', (ev) => {
   if (view !== 'list') return;
   if (ev.key === 'ArrowRight'){ ev.preventDefault(); go(1); }
   if (ev.key === 'ArrowLeft'){ ev.preventDefault(); go(-1); }
+  if (ev.key === 'ArrowUp'){ ev.preventDefault(); spin.y = spin.p = 0; cam.tp = clampP(cam.tp - 15); }
+  if (ev.key === 'ArrowDown'){ ev.preventDefault(); spin.y = spin.p = 0; cam.tp = clampP(cam.tp + 15); }
+  if (ev.key === '+' || ev.key === '='){ zoomBy(geo().P * .12); }
+  if (ev.key === '-'){ zoomBy(-geo().P * .12); }
 });
 addEventListener('scroll', () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { wrap(); update(); }); } }, {passive:true});
 const ro = new ResizeObserver(() => layout());
