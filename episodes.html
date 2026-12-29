@@ -37,6 +37,7 @@ header nav{display:flex;gap:16px}
 header nav a{text-decoration:none;color:var(--mute);position:relative}
 header nav a:hover,header nav a:focus-visible{color:var(--ink)}
 header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.switch[hidden]{display:none}
 .switch{display:flex;align-items:center;gap:2px;font:500 11px var(--sans)}
 .switch button{background:none;border:0;padding:0 6px;min-height:44px;color:var(--mute)}
 .switch button[aria-pressed=true]{color:var(--ink)}
@@ -129,7 +130,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
     <div class="lens" aria-hidden="true"></div>
     <div class="tools" id="toolsList">
       <div class="tags" id="tagsList" role="group" aria-label="Jump"></div>
-      <div class="switch" role="group" aria-label="View">
+      <div class="switch" role="group" aria-label="View" hidden>   <!-- Index / Release switch: hidden for now, the Release view is kept -->
         <button data-view="list" aria-pressed="true">Index</button>
         <button class="track" id="switch" aria-label="Switch between index and release"><span class="knob"></span></button>
         <button data-view="release" aria-pressed="false">Release</button>
