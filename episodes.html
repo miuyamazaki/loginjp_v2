@@ -268,6 +268,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card .bl,.card .br{position:absolute;left:24px;display:flex;gap:6px;align-items:stretch}   /* bottom left corner, 18px off the screen's edge like the counter */
 .card .bl{bottom:4px}
+.card .bl,.card .br{display:none!important}   /* no Watch full set / Behind the Shutter buttons: the picture itself opens the video */
 .card .br{bottom:-38px}
 /* episodes whose screen is the clip alone (EP 36): no picture, the two button rows stacked in the middle */
 .detail.nopic .slide,.detail.nopic.landed .slide.on{opacity:0!important;pointer-events:none}
@@ -790,11 +791,28 @@ function sharpen(v){
   c.style.setProperty('--x', `${dwell.cx - r.left}px`); c.style.setProperty('--y', `${dwell.cy - r.top}px`);
   c.style.setProperty('--r', `${Math.round(70 + 190 * e)}px`); c.style.opacity = e.toFixed(3);
 }
+// The picture in the middle of the episode screen opens the episode's video on YouTube.
+// (through a link: this page's own function open() takes the name window.open)
+const openVideo = () => { const l = document.createElement('a'); l.href = $('dPlay').href; l.target = '_blank'; l.rel = 'noopener'; l.click(); };
+const picRect = () => {
+  const d = $('detail'); if (d.classList.contains('hidden')) return null;
+  const sl = track().querySelector('.slide.on'); if (!sl) return null;
+  let l = 1e9, t = 1e9, r = -1e9, b = -1e9;
+  sl.querySelectorAll('.photo,.disc').forEach(x => { const q = x.getBoundingClientRect(); l = Math.min(l, q.left); t = Math.min(t, q.top); r = Math.max(r, q.right); b = Math.max(b, q.bottom); });
+  return r > l ? {l, t, r, b} : null;
+};
+const onPic = (ev) => { const q = picRect(); return q && ev.clientX >= q.l && ev.clientX <= q.r && ev.clientY >= q.t && ev.clientY <= q.b && !(ev.target.closest && ev.target.closest('.back,header,a,.d-nav,#dPrev,#dNext')); };
+addEventListener('click', (ev) => {
+  if (!onPic(ev)) return;
+  ev.stopImmediatePropagation(); ev.preventDefault();
+  openVideo();
+}, true);
+addEventListener('pointermove', (ev) => { if (!$('detail').classList.contains('hidden')) document.documentElement.style.cursor = onPic(ev) ? 'pointer' : ''; }, {passive:true});
 addEventListener('click', (ev) => {
   if (!clearHere() || dwell.k <= .45 || (ev.target.closest && ev.target.closest('.bx,.back,header,a,button,.d-nav'))) return;
   if (Math.hypot(ev.clientX - dwell.cx, ev.clientY - dwell.cy) > 70 + 190 * dwell.k * .7) return;
   ev.stopPropagation(); ev.preventDefault();
-  window.open($('dPlay').href, '_blank', 'noopener');
+  openVideo();
 }, true);
 function clip(e){   // the episode's looping clip, at the back of the room
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
@@ -870,6 +888,7 @@ function open(e){
   $('dBack').focus({preventScroll:true, focusVisible:false});   // no focus ring for mouse/touch; Tab still shows it
 }
 function close(){
+  document.documentElement.style.cursor = '';
   const d = $('detail');
   if (d.classList.contains('hidden') || d.classList.contains('fadeout')) return;
   clip(null);
