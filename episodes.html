@@ -236,16 +236,12 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .names span{position:absolute;white-space:nowrap;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.35);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;animation:name 1.4s step-end forwards}
 .detail.noclip .names span{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.9)}   /* no clip behind: dark text on the white room */
-/* four typefaces, mixed: two sans, two serif (English and Japanese each) */
+/* two typefaces, mixed: Helvetica Neue and Garamond; in Japanese, Yu Gothic and Yu Mincho */
 .names .f0{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
-.names .f1{font-family:Futura,"Century Gothic","Avenir Next",sans-serif;font-weight:500;letter-spacing:.06em}
-.names .f2{font-family:"Times New Roman",Times,serif;font-weight:400;letter-spacing:0}
-.names .f3{font-family:Garamond,"EB Garamond",Georgia,serif;font-style:italic;letter-spacing:0;text-transform:none}
+.names .f1{font-family:Garamond,"EB Garamond","Adobe Garamond Pro",Georgia,serif;font-weight:400;letter-spacing:0}
 .names .ja{letter-spacing:0}
 .names .ja.f0{font-family:"Yu Gothic",YuGothic,"Hiragino Sans",Meiryo,sans-serif;font-weight:500}
-.names .ja.f1{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo UI",sans-serif;font-weight:300}
-.names .ja.f2{font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN","MS PMincho",serif;font-weight:500}
-.names .ja.f3{font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,serif;font-style:normal;font-weight:600}
+.names .ja.f1{font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN","MS PMincho",serif;font-weight:500}
 @keyframes name{0%{opacity:1}100%{opacity:0}}   /* on, then simply gone: no fade */
 .d-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:flex-end;font:500 11px var(--sans)}
 .d-foot a{text-decoration:none}
@@ -681,7 +677,7 @@ addEventListener('pointermove', (ev) => {
   const sp = document.createElement('span');
   sp.textContent = useJa ? ja : e.name;
   const pick = (n) => Math.floor(Math.random() * n);
-  sp.className = (useJa ? 'ja ' : '') + 'f' + pick(4);            // one of four typefaces
+  sp.className = (useJa ? 'ja ' : '') + 'f' + pick(2);            // one of the two typefaces
   sp.style.fontSize = [14, 20, 30, 44][pick(4)] + 'px';            // and one of four sizes
   sp.style.left = (ev.clientX - r.left + 8) + 'px'; sp.style.top = (ev.clientY - r.top - 10) + 'px';
   sp.addEventListener('animationend', () => sp.remove());
