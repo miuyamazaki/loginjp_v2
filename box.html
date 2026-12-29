@@ -83,7 +83,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
 .cyl .tile .photo:not(.full),.detail .slide .photo:not(.full){background-color:transparent}   /* cut-outs float with no box */
-.cyl .tile .photo,.cyl .tile .disc{filter:blur(3px);transition:filter .35s ease}   /* every picture in the room is soft... */
+.cyl .tile .photo,.cyl .tile .disc{filter:blur(1.5px);transition:filter .35s ease}   /* every picture in the room is soft... */
 .cyl .tile:hover .photo,.cyl .tile:focus-visible .photo,.cyl .tile:hover .disc,.stage.zoomed .tile .photo{filter:none}   /* ...and clears under the pointer, and when you zoom into it */
 @media (hover:none){.cyl .tile .photo,.cyl .tile .disc{filter:none}}   /* phones have no hover: keep them sharp */
 /* the lens: the whole gallery is seen through frosted glass, and the pointer wipes it clear like a soft
