@@ -262,7 +262,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
       <a id="dArticle" href="#" hidden></a>
       <div class="bl"><span class="bx" id="dNum"></span><span class="bx" id="dDate"></span></div>
       <div class="br">
-        <div class="row"><a class="bx" id="dWatch" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener">Watch full set</a><a class="bx sq" id="dPlay" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg></a></div>
+        <div class="row"><span class="bx" id="dWatch">Watch full set</span><a class="bx sq" id="dPlay" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener" aria-label="Watch the full set on YouTube"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg></a></div>
       </div>
     </div>
   </div>
@@ -686,7 +686,7 @@ function card(i){
   $('dArticle').href = BTS_URL(e);
   $('dArticle').setAttribute('aria-label', `Behind the Shutter: ${e.name}, EP #${e.num}`);
   $('dNum').textContent = `EP #${e.num}`;
-  $('dWatch').href = $('dPlay').href = (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';   // the episode's own video, or the channel
+  $('dPlay').href = (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';   // the episode's own video, or the channel
   $('dDate').textContent = e.date;
   clip(e);
   $('dNames').textContent = ''; nameAt = null;
