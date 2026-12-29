@@ -337,7 +337,7 @@ const {EPS, GENRE, PHOTOS, BACKS = {}, FRONT_SCALE = {}} = window.LOGINJP;   // 
 const TAGS = [['all','All'],['house','House'],['hiphop','Hip Hop'],['techno','Techno'],['ambient','Ambient']];
 const STEP = 80;
 
-const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||'', back:BACKS[n]||'', fs:FRONT_SCALE[n]||1}));
+const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name, date, genre:GENRE[n]||'', photo:PHOTOS[n]||'', back:BACKS[n]||'', fs:FRONT_SCALE[n] || (BACKS[n] ? 1.12 : 1)}));   // layered: the top layer a little bigger than the photo below
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FULL = new Set([1,4,5,6,9,10,11,12,14,15,16,19,21,22,23,24,25,27,29,32,34,35,37]);   // full-frame photos (the rest are cut-outs on white)
