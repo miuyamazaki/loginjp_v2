@@ -18,5 +18,7 @@ const PHOTOS = {37:'images/ep37.jpg',36:'images/ep36.jpg',35:'images/ep35.jpg',3
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 // YouTube video per episode number. Episodes not listed link to the channel.
 const VIDEOS = {29:'https://youtu.be/HpnR50C65eI'};
-return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS};
+// A looping clip played faintly behind the picture and the info box while the episode is open.
+const CLIPS = {7:'video/ep07.mp4'};
+return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS};
 })();
