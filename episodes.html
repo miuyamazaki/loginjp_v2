@@ -392,7 +392,8 @@ function wrap(){
 // Free look: the camera turns any way you like. Scroll or drag to turn, drag up and down to look at the
 // ceiling and floor. The episode nearest the middle of the view is the one in focus.
 const cam = {yaw:0, pitch:0, ty:0, tp:0, ox:0, oy:0, oz:0, tx:0, tyy:0, tz:0, fz:0, tfz:0};   // o*: how far the camera has moved in towards a tile; fz: pinch zoom
-const spin = {y:0, p:0};   // glide after a drag or a flick (degrees per ms), like a map
+const spin = {y:0, p:0};
+const pan = {x:0, y:0, k:1};   // info view: sliding across the wall, px per ms on screen; k = room px per screen px   // glide after a drag or a flick (degrees per ms), like a map
 const clampP = (p) => Math.max(-80, Math.min(80, p));
 let focusI = 0;
 const D2R = Math.PI / 180;
@@ -446,6 +447,12 @@ let lastT = performance.now();
     cam.ty += spin.y * dt; cam.tp = clampP(cam.tp + spin.p * dt); cam.yaw = cam.ty; cam.pitch = cam.tp;
     const k = Math.exp(-dt / 350); spin.y *= k; spin.p *= k;
     if (Math.abs(spin.y) + Math.abs(spin.p) < .002) spin.y = spin.p = 0;
+    update();
+  }
+  if (pan.x || pan.y){   // info view: still sliding across the wall after a flick
+    cam.tx = cam.ox += pan.x * dt * pan.k; cam.tyy = cam.oy += pan.y * dt * pan.k;
+    const k = Math.exp(-dt / 300); pan.x *= k; pan.y *= k;
+    if (Math.abs(pan.x) + Math.abs(pan.y) < .03){ pan.x = pan.y = 0; settle(); }
     update();
   }
   const dy = cam.ty - cam.yaw, dp = cam.tp - cam.pitch, dx = cam.tx - cam.ox, dv = cam.tyy - cam.oy, dz = cam.tz - cam.oz, df = cam.tfz - cam.fz;
@@ -538,6 +545,10 @@ function zoomClose(){
 // on when you let go; two-finger scroll on a trackpad looks round both ways; pinch (or ctrl + wheel) zooms in and out.
 const roomFree = () => view === 'list' && !zooming && $('detail').classList.contains('hidden');
 const degPx = () => 90 / geo().P * .9;                             // degrees per pixel of movement
+function panK(){   // room px per screen px at the info view's zoom, so the wall follows the hand exactly
+  const t = tiles[cur]; if (!t || !t.offsetWidth) return 1;
+  return t.offsetWidth / Math.max(1, t.getBoundingClientRect().width);
+}
 function zoomBy(d){ const P = geo().P; cam.tfz = cam.fz = Math.max(-P * .25, Math.min(P * .6, cam.fz + d)); update(); }
 stage.addEventListener('wheel', (ev) => {
   if (!roomFree()) return;
@@ -554,8 +565,12 @@ stage.addEventListener('wheel', (ev) => {
 {
   let dragged = false, last = null, samples = [], pinch = 0;
   const v3 = $('view3d'), pts = new Map();
+  let panning = false;
   v3.addEventListener('pointerdown', (ev) => {
-    if (!roomFree()) return;
+    const d = $('detail');
+    panning = !d.classList.contains('hidden') && d.classList.contains('inroom') && !zooming && view === 'list';
+    if (!roomFree() && !panning) return;
+    if (panning){ pan.x = pan.y = 0; pan.k = panK(); cam.tx = cam.ox; cam.tyy = cam.oy; }
     pts.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
     spin.y = spin.p = 0; cam.ty = cam.yaw; cam.tp = cam.pitch;                              // catch the room where it is
     if (pts.size === 1){ last = {x:ev.clientX, y:ev.clientY, t:performance.now()}; samples = []; dragged = false; }
@@ -564,13 +579,21 @@ stage.addEventListener('wheel', (ev) => {
   addEventListener('pointermove', (ev) => {
     if (!pts.has(ev.pointerId)) return;
     pts.set(ev.pointerId, {x:ev.clientX, y:ev.clientY});
+    if (pts.size === 2 && panning) return;
     if (pts.size === 2){                                                                    // two fingers: pinch to zoom
       const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
       zoomBy((d - pinch) * 1.2); pinch = d; dragged = true; return;
     }
     if (!last) return;
     const dx = ev.clientX - last.x, dy = ev.clientY - last.y;
-    if (!dragged){ if (Math.hypot(dx, dy) < 5) return; dragged = true; v3.classList.add('drag'); }
+    if (!dragged){ if (Math.hypot(dx, dy) < 5) return; dragged = true; v3.classList.add('drag'); if (panning){ $('detail').classList.remove('landed'); clearTimeout(landT); } }
+    if (panning){                                                                           // info view: slide across the wall
+      const t = performance.now(), gap = Math.max(4, t - (last.t || t - 16));
+      cam.tx = cam.ox += dx * pan.k; cam.tyy = cam.oy += dy * pan.k;
+      last = {x:ev.clientX, y:ev.clientY, t};
+      samples.push({t, dt: Math.min(gap, 60), y:dx, p:dy}); while (samples.length && t - samples[0].t > 120) samples.shift();
+      update(); return;
+    }
     const s = degPx();
     cam.ty = cam.yaw = cam.ty - dx * s;
     cam.tp = cam.pitch = clampP(cam.tp + dy * s);
@@ -586,6 +609,15 @@ stage.addEventListener('wheel', (ev) => {
     if (pts.size) return;
     v3.classList.remove('drag');
     const t = performance.now(), recent = samples.filter(q => t - q.t < 120);
+    if (panning){
+      const span = recent.reduce((s, q) => s + q.dt, 0);
+      if (dragged && recent.length && t - recent[recent.length - 1].t < 100){             // flicked: slide on, then settle
+        pan.x = Math.max(-4, Math.min(4, recent.reduce((s, q) => s + q.y, 0) / span));
+        pan.y = Math.max(-4, Math.min(4, recent.reduce((s, q) => s + q.p, 0) / span));
+      }
+      if (dragged && !pan.x && !pan.y) settle();
+      last = null; samples = []; panning = false; return;
+    }
     if (dragged && recent.length && t - recent[recent.length - 1].t < 100){             // let go while moving: glide on
       const span = recent.reduce((s, q) => s + q.dt, 0);
       spin.y = Math.max(-1.2, Math.min(1.2, recent.reduce((s, q) => s + q.y, 0) / span));
@@ -679,12 +711,31 @@ function card(i){
   track().querySelectorAll('.slide').forEach((s,k) => s.classList.toggle('on', k === cur));
 }
 let landT;
-function flyTo(i){   // inside the room: the camera flies to the episode's tile, which lands where the big image goes
+function flyTo(i, at){   // inside the room: the camera flies to the episode's tile, which lands where the big image goes
   const d = $('detail'); d.classList.remove('landed');
+  pan.x = pan.y = 0;
   clearTimeout(landT); landT = setTimeout(() => d.classList.add('landed'), 750);
-  const t = zoomTarget(i);
+  zoomAt = at || null;
+  const t = zoomTarget(i, at);
   sharpen(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
+}
+// Info view, after sliding across the wall: ease onto the picture nearest the big-image spot and show it
+function settle(){
+  const d = $('detail');
+  if (d.classList.contains('hidden') || !d.classList.contains('inroom') || zooming) return;
+  const r = track().children[cur] && track().children[cur].getBoundingClientRect(); if (!r) return;
+  const gx = r.left + r.width / 2, gy = r.top + r.height / 2;
+  let best = null, bd = Infinity;
+  for (const t of cyl.querySelectorAll('.tile')){
+    if (t.style.visibility === 'hidden') continue;
+    const echo = t.classList.contains('echo'), at = echo ? echoes[+t.dataset.e] : null;
+    if (echo && (!at || at.w == null)) continue;                    // only pictures on the walls (floor and ceiling ones can't sit square on)
+    const b = t.getBoundingClientRect(), dd = Math.hypot(b.left + b.width / 2 - gx, b.top + b.height / 2 - gy);
+    if (dd < bd){ bd = dd; best = {i: echo ? +t.dataset.of : +t.dataset.i, at}; }
+  }
+  if (!best) return flyTo(cur, zoomAt);
+  card(best.i); flyTo(best.i, best.at);
 }
 function show(i, instant){
   const n = list.length; i = (i + n) % n;
@@ -762,6 +813,14 @@ $('dBack').addEventListener('click', close);
     if (d.classList.contains('hidden') || !d.classList.contains('inroom') || zooming) return;
     if (ev.target.closest && ev.target.closest('.card')) return;
     ev.preventDefault();
+    const mouse = ev.deltaMode === 1 || (ev.deltaX === 0 && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
+    if (!mouse && !ev.ctrlKey){                                     // trackpad: slide across the wall with the fingers, then settle
+      if (!d.dataset.panning){ d.dataset.panning = 1; d.classList.remove('landed'); clearTimeout(landT); pan.k = panK(); }
+      pan.x = pan.y = 0;
+      cam.tx = cam.ox -= ev.deltaX * pan.k; cam.tyy = cam.oy -= ev.deltaY * pan.k; update();
+      clearTimeout(wIdle); wIdle = setTimeout(() => { delete d.dataset.panning; settle(); }, 180);
+      return;
+    }
     const v = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
     if (wAcc !== null) wAcc += v;
     if (wAcc !== null && Math.abs(wAcc) > 40){ show(cur + Math.sign(wAcc)); wAcc = null; }
