@@ -87,6 +87,14 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .lens{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(4.5px);backdrop-filter:blur(4.5px);
   -webkit-mask-image:var(--m,none);mask-image:var(--m,none);-webkit-mask-composite:source-in;mask-composite:intersect;transition:opacity .3s}
 .stage.zoomed .lens{opacity:0}
+/* an episode's clip plays at the very back of the room, black and white, under every picture; where the
+   pointer brushes, it breaks into big pixels */
+.stage .clip,.stage .pix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:grayscale(1);opacity:0;transition:opacity .6s ease}
+.stage .clip{object-fit:cover}
+.stage .pix{image-rendering:pixelated;image-rendering:crisp-edges;-webkit-mask-image:var(--mi,linear-gradient(transparent,transparent));mask-image:var(--mi,linear-gradient(transparent,transparent))}
+.stage .clip.on,.stage .pix.on{opacity:1}
+.view3d::after{transition:opacity .6s ease}
+.stage.clipping .view3d::after{opacity:0}   /* no white fade at the edges over the clip */
 .stage .bar{z-index:2}
 .release .lens{z-index:2}.release .goal{z-index:3}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
@@ -101,6 +109,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 </style>
 <section class="rail" id="top" aria-label="Episodes carousel">
   <div class="stage">
+    <video class="clip" id="dClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+    <canvas class="pix" id="dPix" aria-hidden="true"></canvas>
     <div class="view3d" id="view3d"><div class="cyl" id="cyl"></div></div>
     <div class="lens" aria-hidden="true"></div>
     <div class="tools" id="toolsList">
@@ -202,16 +212,8 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail.inroom.landed .slide.on{opacity:1}   /* the sharp photo over the tile once the camera has arrived */
 .detail.inroom .card,.detail.inroom .d-foot{pointer-events:auto}
 .detail .stage2{position:absolute;inset:64px 0 56px 0}
-.detail .clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .6s ease}
-.detail .clip{mix-blend-mode:multiply;filter:grayscale(1)}
-/* the clip shows as big pixels; the pointer brushes it clear (same brush as the room). The lens here only
-   tracks the brush, it does not blur. */
+/* the lens on the info view does not blur: it only tracks the brush for the clip's pixel patch */
 .detail .lens{z-index:0;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none!important;mask-image:none!important}
-.detail .clip{-webkit-mask-image:var(--mi,linear-gradient(transparent,transparent));mask-image:var(--mi,linear-gradient(transparent,transparent))}
-.detail .pix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;
-  mix-blend-mode:multiply;filter:grayscale(1);opacity:0;transition:opacity .6s ease;-webkit-mask-image:var(--m,none);mask-image:var(--m,none);-webkit-mask-composite:source-in;mask-composite:intersect}
-.detail .pix.on{opacity:.75}   /* blends into the room like Multiply in Photoshop */
-.detail .clip.on{opacity:.75}
 .strip{position:absolute;inset:0;display:flex;align-items:center;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(30% - var(--sw) / 2) calc(70% - var(--sw) / 2);scroll-padding-inline:calc(30% - var(--sw) / 2);overscroll-behavior-x:contain;cursor:grab}
 .strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
@@ -247,9 +249,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 }
 </style>
 <div class="detail hidden" id="detail" role="dialog" aria-modal="true" aria-labelledby="dName">
-  <video class="clip" id="dClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="lens" aria-hidden="true"></div>
-  <canvas class="pix" id="dPix" aria-hidden="true"></canvas>
   <div class="stage2">
     <div class="strip" id="track" aria-label="Episodes, scroll sideways"></div>
     <div class="card">
@@ -490,9 +490,8 @@ function zoomTarget(i, at){
       else if (head) spots.push([head.x - b.left, head.y - b.top, R]);
       for (const p of trail){ const k = 1 - (now - p.t) / LIFE; spots.push([p.x - b.left, p.y - b.top, R * (.35 + .65 * k)]); }
       const g = (a, b, at = 45) => spots.map(([x, y, r]) => `radial-gradient(circle ${r.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px,${a} ${at}%,${b} 100%)`).join(',');
-      const tgt = L.closest('.detail') || L;                 // on the info view the clip and its pixel layer read it too
-      tgt.style.setProperty('--m', spots.length ? g('transparent', '#000', tgt !== L ? 70 : 45) : 'linear-gradient(#000,#000)');
-      if (tgt !== L) tgt.style.setProperty('--mi', spots.length ? g('#000', 'transparent', 70) : 'linear-gradient(transparent,transparent)');
+      L.style.setProperty('--m', spots.length ? g('transparent', '#000') : 'linear-gradient(#000,#000)');
+      if (L.closest('.detail')) stage.style.setProperty('--mi', spots.length ? g('#000', 'transparent', 70) : 'linear-gradient(transparent,transparent)');   // the clip's pixel patch
     }
     if (trail.length) raf = requestAnimationFrame(paint);
   };
@@ -637,7 +636,7 @@ let pixRaf = 0;
 function pixLoop(){   // draws the clip at one dot per 14px; shown big and blocky everywhere but under the pointer
   const v = $('dClip'), c = $('dPix');
   if (!v.classList.contains('on')){ pixRaf = 0; return; }
-  const B = 14, W = Math.ceil(innerWidth / B), H = Math.ceil(innerHeight / B);
+  const B = 14, W = Math.ceil(stage.clientWidth / B), H = Math.ceil(stage.clientHeight / B);
   if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
   if (v.readyState >= 2 && v.videoWidth){
     const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;   // cover, like the clip
@@ -645,8 +644,9 @@ function pixLoop(){   // draws the clip at one dot per 14px; shown big and block
   }
   pixRaf = requestAnimationFrame(pixLoop);
 }
-function clip(e){   // the episode's looping clip, faint, behind the picture and the info box
+function clip(e){   // the episode's looping clip, at the back of the room
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
+  stage.classList.toggle('clipping', !!u);
   if (!u){ v.classList.remove('on'); $('dPix').classList.remove('on'); v.pause(); return; }
   if (v.getAttribute('src') !== u){ v.src = u; }
   const p = v.play(); if (p) p.catch(() => {});
