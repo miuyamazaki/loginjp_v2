@@ -479,9 +479,13 @@ function update(){
     t.dataset.k = k;
     t.tabIndex = k === 0 ? 0 : -1;
   });
-  const f = list[focusI];
-  $('focus').textContent = `EP #${f.num} — ${f.name}`;
+  label();
 }
+// the name at the bottom: the picture under the pointer, otherwise the one in the middle of the view
+let hoverI = -1;
+function label(){ const f = list[hoverI >= 0 ? hoverI : focusI]; if (f) $('focus').textContent = `EP #${f.num} — ${f.name}`; }
+cyl.addEventListener('mouseover', (ev) => { const t = ev.target.closest('.tile'); if (!t) return; hoverI = t.classList.contains('echo') ? +t.dataset.of : +t.dataset.i; label(); });
+cyl.addEventListener('mouseout', (ev) => { const t = ev.target.closest('.tile'); if (t && !t.contains(ev.relatedTarget)){ hoverI = -1; label(); } });
 function pos(){ return focusI; }
 // turn to face episode i: the nearest way round, tilting to its height
 function face(i, at){
@@ -491,11 +495,13 @@ function face(i, at){
   cam.ty += d;
   cam.tp = -Math.atan2(o.y, Math.hypot(o.x, o.z)) / D2R;
 }
-function go(d){   // the arrows sweep round the room, left to right, top to bottom
+let goTo = -1, goAt = 0;
+function go(d){   // the arrows step through the episodes in order, like on the episode screen: › is the next older one, ‹ the newer
   const N = slots.length; if (!N) return;
-  const ring = slots.map((o, i) => i).sort((a, b) => (slots[a].th - slots[b].th) || (slots[a].y - slots[b].y));
-  const at = ring.indexOf(focusI);
-  face(ring[((at + d) % N + N) % N]);
+  const from = goTo >= 0 && performance.now() - goAt < 1200 ? goTo : focusI;   // quick clicks keep counting from where the last one was heading
+  goTo = ((from + d) % N + N) % N; goAt = performance.now();
+  hoverI = -1;
+  face(goTo);
 }
 let lastT = performance.now();
 (function loop(now = performance.now()){
