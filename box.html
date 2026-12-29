@@ -80,12 +80,13 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .cyl .tile .disc{border-radius:0}
 .cyl .tile .photo{background-color:#f1f1f1;background-size:contain}
 .cyl .tile .photo:not(.full),.detail .slide .photo:not(.full){background-color:transparent}   /* cut-outs float with no box */
-/* the pictures are blurred until you point at one; on touch screens the one you face is clear */
-.cyl .tile .photo,.ball .photo{filter:blur(var(--blur,2.4px));transition:filter .35s ease}
-.ball .photo{--blur:5px}
-.cyl .tile.sharp .photo,.ball.held .photo{filter:none}
-@media (hover:hover){ .cyl .tile:hover .photo,.ball:hover .photo{filter:none} }
-@media (hover:none){ .cyl .tile[tabindex="0"] .photo{filter:none} }
+/* the lens: the whole gallery is seen through frosted glass, and the pointer wipes it clear like a soft
+   brush, leaving a short trail that fogs over again. On touch screens the middle stays clear. */
+.lens{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  -webkit-mask-image:var(--m,none);mask-image:var(--m,none);-webkit-mask-composite:source-in;mask-composite:intersect;transition:opacity .3s}
+.stage.zoomed .lens{opacity:0}
+.stage .bar{z-index:2}
+.release .lens{z-index:2}.release .goal{z-index:3}
 .tile{position:absolute;left:50%;top:50%;border:0;padding:0;background:transparent;will-change:transform}
 .disc{position:absolute;inset:0;border-radius:50%;background:#000}
 .photo{position:absolute;inset:0;background:#fff center/cover no-repeat}
@@ -99,6 +100,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 <section class="rail" id="top" aria-label="Episodes carousel">
   <div class="stage">
     <div class="view3d" id="view3d"><div class="cyl" id="cyl"></div></div>
+    <div class="lens" aria-hidden="true"></div>
     <div class="tools" id="toolsList">
       <div class="tags" id="tagsList" role="group" aria-label="Filter by genre"></div>
       <div class="switch" role="group" aria-label="View">
@@ -159,6 +161,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 </style>
 <section class="release hidden" id="release" aria-label="Episodes, released">
   <div class="tools" id="toolsRelease"><div class="tags" id="tagsRelease" role="group" aria-label="Filter by genre"></div></div>
+  <div class="lens" aria-hidden="true"></div>
   <div class="goal" id="goal" aria-hidden="true"><span id="goalText">Pull an episode up here to learn more</span></div>
   <div id="balls"></div>
   <div class="empty hidden" id="emptyRelease">No episodes in this genre yet</div>
@@ -445,6 +448,45 @@ function zoomTarget(i){
   const yawN = Math.atan2(-wc[0], -wc[1]) / D2R, yaw = cam.ty + ((((yawN - cam.ty) % 360) + 540) % 360 - 180);
   const [xc, yc, zc] = toCam(o.x, o.y, o.z, Math.cos(yaw * D2R), Math.sin(yaw * D2R), 1, 0);
   return {yaw, pitch: 0, x: sx * dist / g.P - xc, y: sy * dist / g.P - yc, z: -zc - dist};
+}
+// ---------- the lens ----------
+{
+  const R = 120, LIFE = 700;               // brush radius (px) and how long the trail takes to fog over (ms)
+  const lenses = [...document.querySelectorAll('.lens')];
+  const touch = matchMedia('(hover: none)').matches;
+  let head = null, trail = [], raf = 0;
+  const paint = () => {
+    raf = 0;
+    const now = performance.now();
+    trail = trail.filter(p => now - p.t < LIFE);
+    for (const L of lenses){
+      if (!L.offsetParent) continue;
+      const b = L.getBoundingClientRect();
+      const spots = [];
+      if (touch) spots.push([b.width / 2, b.height * .48, R * 1.25]);
+      else if (head) spots.push([head.x - b.left, head.y - b.top, R]);
+      for (const p of trail){ const k = 1 - (now - p.t) / LIFE; spots.push([p.x - b.left, p.y - b.top, R * (.35 + .65 * k)]); }
+      L.style.setProperty('--m', spots.length
+        ? spots.map(([x, y, r]) => `radial-gradient(circle ${r.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px,transparent 45%,#000 100%)`).join(',')
+        : 'linear-gradient(#000,#000)');
+    }
+    if (trail.length) raf = requestAnimationFrame(paint);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  let last = null;
+  addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'mouse') head = {x: ev.clientX, y: ev.clientY};
+    if (!last || Math.hypot(ev.clientX - last.x, ev.clientY - last.y) > 18){
+      last = {x: ev.clientX, y: ev.clientY};
+      trail.push({x: ev.clientX, y: ev.clientY, t: performance.now()});
+      if (trail.length > 24) trail.shift();
+    }
+    kick();
+  }, {passive: true});
+  document.documentElement.addEventListener('pointerleave', () => { head = null; kick(); });
+  addEventListener('resize', kick);
+  new MutationObserver(kick).observe(document.body, {attributes: true, attributeFilter: ['class']});   // switching views
+  kick();
 }
 function sharpen(i){ tiles.forEach((t, k) => t.classList.toggle('sharp', k === i)); }   // the episode you open stays clear
 function zoomOpen(e){
