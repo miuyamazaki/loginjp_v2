@@ -681,8 +681,8 @@ document.addEventListener('pointerleave', () => { dwell.on = false; });
 const clearHere = () => { const d = $('detail'); return stage.classList.contains('clipping') && d.classList.contains('landed') && !d.classList.contains('hidden'); };   // any episode with a clip
 function sharpen(v){
   const c = $('dSharp'), now = performance.now(), dt = Math.min(64, now - (dwell.last || now)); dwell.last = now;
-  const want = clearHere() && dwell.on && now - dwell.t > 380 ? 1 : 0;
-  dwell.k = want ? Math.min(1, dwell.k + dt / 1100) : Math.max(0, dwell.k - dt / 380);   // opens slowly, closes quickly
+  const want = clearHere() && dwell.on && now - dwell.t > 220 ? 1 : 0;
+  dwell.k = want ? Math.min(1, dwell.k + dt / 650) : Math.max(0, dwell.k - dt / 380);   // opens slowly, closes quickly
   if (want){ dwell.cx = dwell.x; dwell.cy = dwell.y; }                                       // a closing spot stays where it was
   stage.classList.toggle('clearspot', dwell.k > .45);
   if (dwell.k <= 0){ if (c.style.opacity !== '0') c.style.opacity = '0'; return; }
