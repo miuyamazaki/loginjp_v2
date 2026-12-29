@@ -752,7 +752,7 @@ addEventListener('pointermove', (ev) => {
   box.appendChild(sp);
   while (box.childElementCount > 40) box.firstChild.remove();
 }, {passive: true});
-const NOPIC = new Set([36]);   // episode screens that show the clip with no picture over it
+const NOPIC = new Set([]);   // episode screens that show the clip with no picture over it (none at the moment)
 function card(i){
   cur = Math.max(0, Math.min(list.length - 1, i));
   const e = list[cur];
