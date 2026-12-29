@@ -22,5 +22,7 @@ const VIDEOS = {29:'https://youtu.be/HpnR50C65eI', 7:'https://youtu.be/pJ8EyNFg9
 const CLIPS = {7:'video/ep07.mp4'};
 // Japanese shop names, shown with the English one on an episode's screen. Add more as [number]: 'name'.
 const JA = {7:'須山文具店'};
-return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS, JA};
+// DJ for each episode, shown on its screen. Add more as [number]: 'name'.
+const DJS = {7:'Michika'};
+return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS, JA, DJS};
 })();

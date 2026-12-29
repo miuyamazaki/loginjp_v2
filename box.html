@@ -233,15 +233,8 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card .back:hover,.card .back:focus-visible{background:var(--ink);color:#fff}
 /* the episode's name, in English and Japanese, drifts up wherever the pointer goes */
 .names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.names span{position:absolute;white-space:nowrap;color:#fff;text-shadow:0 0 8px rgba(0,0,0,.35);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:.02em;text-transform:uppercase;animation:name 1.4s step-end forwards}
+.names span{position:absolute;white-space:nowrap;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.4);font:400 12px/1.2 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;animation:name 1.4s step-end forwards}
 .detail.noclip .names span{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.9)}   /* no clip behind: dark text on the white room */
-/* typefaces, mixed: Helvetica Neue, Garamond and IBM Plex Mono; in Japanese, Yu Gothic and Yu Mincho */
-.names .f0{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}
-.names .f1{font-family:Garamond,"EB Garamond","Adobe Garamond Pro",Georgia,serif;font-weight:400;letter-spacing:0}
-.names .f2{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:400;letter-spacing:.02em}
-.names .ja{letter-spacing:0}
-.names .ja.f0{font-family:"Yu Gothic",YuGothic,"Hiragino Sans",Meiryo,sans-serif;font-weight:500}
-.names .ja.f1{font-family:"Yu Mincho",YuMincho,"Hiragino Mincho ProN","MS PMincho",serif;font-weight:500}
 @keyframes name{0%{opacity:1}100%{opacity:0}}   /* on, then simply gone: no fade */
 .d-foot{position:absolute;left:24px;right:24px;bottom:18px;display:flex;justify-content:flex-end;font:500 11px var(--sans)}
 .d-foot a{text-decoration:none}
@@ -661,22 +654,21 @@ function clip(e){   // the episode's looping clip, at the back of the room
   v.classList.add('on'); $('dPix').classList.add('on');
   if (!pixRaf) pixRaf = requestAnimationFrame(pixLoop);
 }
-// The name trail: as the pointer moves over the info view, the episode's name appears where it passes, in
-// English and (where we have it) Japanese, in a few sizes, then fades.
+// The name trail: as the pointer moves over the info view, the shop's name, the DJ and the month appear in
+// turn where it passes, small, in IBM Plex Mono, and are gone again a moment later.
 let nameAt = null, nameK = 0;
+const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const mmYYYY = (d) => { const m = /^([a-z]+)\s+(\d{4})$/i.exec(d || ''); const k = m ? MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) : -1; return k < 0 ? d : `${String(k + 1).padStart(2, '0')}.${m[2]}`; };   // 'Jun 2025' -> 06.2025
 addEventListener('pointermove', (ev) => {
   const d = $('detail');
   if (d.classList.contains('hidden') || !d.classList.contains('landed') || cur < 0) return;
   if (ev.target.closest && ev.target.closest('.bx,.back,header')) return;
   if (nameAt && Math.hypot(ev.clientX - nameAt.x, ev.clientY - nameAt.y) < 46) return;
   nameAt = {x: ev.clientX, y: ev.clientY};
-  const e = list[cur], ja = (window.LOGINJP.JA || {})[e.n], box = $('dNames'), r = box.getBoundingClientRect();
-  const useJa = ja && nameK % 3 === 2; nameK++;
+  const e = list[cur], box = $('dNames'), r = box.getBoundingClientRect();
+  const words = [e.name, (window.LOGINJP.DJS || {})[e.n], mmYYYY(e.date)].filter(Boolean);   // shop, DJ, month
   const sp = document.createElement('span');
-  sp.textContent = useJa ? ja : e.name;
-  const pick = (n) => Math.floor(Math.random() * n);
-  sp.className = useJa ? 'ja f' + pick(2) : 'f' + pick(3);          // one of the typefaces (Plex Mono has no Japanese)
-  sp.style.fontSize = [14, 20, 30, 44][pick(4)] + 'px';            // and one of four sizes
+  sp.textContent = words[nameK++ % words.length];
   sp.style.left = (ev.clientX - r.left + 8) + 'px'; sp.style.top = (ev.clientY - r.top - 10) + 'px';
   sp.addEventListener('animationend', () => sp.remove());
   box.appendChild(sp);
