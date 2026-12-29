@@ -203,8 +203,13 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail .clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transition:opacity .6s ease}
 .detail .clip{mix-blend-mode:multiply;filter:grayscale(1)}
 /* frosted over the clip too, the pointer wipes it clear (same brush as the room) */
-.detail .lens{z-index:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease}
-.detail .clip.on + .lens{opacity:1}   /* blends into the room like Multiply in Photoshop */
+.detail .lens{z-index:0;-webkit-mask-image:none!important;mask-image:none!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .6s ease}
+.detail .clip.on + .lens{opacity:1}
+/* under the pointer the clip turns to big pixels instead of coming clear */
+.detail .clip{-webkit-mask-image:var(--m,none);mask-image:var(--m,none);-webkit-mask-composite:source-in;mask-composite:intersect}
+.detail .pix{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;
+  mix-blend-mode:multiply;filter:grayscale(1);opacity:0;transition:opacity .6s ease;-webkit-mask-image:var(--mi,none);mask-image:var(--mi,none)}
+.detail .pix.on{opacity:.75}   /* blends into the room like Multiply in Photoshop */
 .detail .clip.on{opacity:.75}
 .strip{position:absolute;inset:0;display:flex;align-items:center;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(30% - var(--sw) / 2) calc(70% - var(--sw) / 2);scroll-padding-inline:calc(30% - var(--sw) / 2);overscroll-behavior-x:contain;cursor:grab}
 .strip::-webkit-scrollbar{display:none}
@@ -241,6 +246,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 <div class="detail hidden" id="detail" role="dialog" aria-modal="true" aria-labelledby="dName">
   <video class="clip" id="dClip" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="lens" aria-hidden="true"></div>
+  <canvas class="pix" id="dPix" aria-hidden="true"></canvas>
   <div class="stage2">
     <div class="strip" id="track" aria-label="Episodes, scroll sideways"></div>
     <div class="card">
@@ -474,9 +480,10 @@ function zoomTarget(i, at){
       if (touch) spots.push([b.width / 2, b.height * .48, R * 1.25]);
       else if (head) spots.push([head.x - b.left, head.y - b.top, R]);
       for (const p of trail){ const k = 1 - (now - p.t) / LIFE; spots.push([p.x - b.left, p.y - b.top, R * (.35 + .65 * k)]); }
-      L.style.setProperty('--m', spots.length
-        ? spots.map(([x, y, r]) => `radial-gradient(circle ${r.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px,transparent 45%,#000 100%)`).join(',')
-        : 'linear-gradient(#000,#000)');
+      const g = (a, b, at = 45) => spots.map(([x, y, r]) => `radial-gradient(circle ${r.toFixed(0)}px at ${x.toFixed(0)}px ${y.toFixed(0)}px,${a} ${at}%,${b} 100%)`).join(',');
+      const tgt = L.closest('.detail') || L;                 // on the info view the clip and its pixel layer read it too
+      tgt.style.setProperty('--m', spots.length ? g('transparent', '#000', tgt !== L ? 70 : 45) : 'linear-gradient(#000,#000)');
+      if (tgt !== L) tgt.style.setProperty('--mi', spots.length ? g('#000', 'transparent', 70) : 'linear-gradient(transparent,transparent)');
     }
     if (trail.length) raf = requestAnimationFrame(paint);
   };
@@ -569,12 +576,25 @@ function slideStep(){
   const sl = track().querySelector('.slide');
   return sl ? sl.offsetWidth + parseFloat(getComputedStyle(track()).columnGap || 0) : 1;
 }
+let pixRaf = 0;
+function pixLoop(){   // draws the clip at one dot per 14px; shown big and blocky, only under the pointer
+  const v = $('dClip'), c = $('dPix');
+  if (!v.classList.contains('on')){ pixRaf = 0; return; }
+  const B = 14, W = Math.ceil(innerWidth / B), H = Math.ceil(innerHeight / B);
+  if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
+  if (v.readyState >= 2 && v.videoWidth){
+    const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;   // cover, like the clip
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
+  }
+  pixRaf = requestAnimationFrame(pixLoop);
+}
 function clip(e){   // the episode's looping clip, faint, behind the picture and the info box
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
-  if (!u){ v.classList.remove('on'); v.pause(); return; }
+  if (!u){ v.classList.remove('on'); $('dPix').classList.remove('on'); v.pause(); return; }
   if (v.getAttribute('src') !== u){ v.src = u; }
   const p = v.play(); if (p) p.catch(() => {});
-  v.classList.add('on');
+  v.classList.add('on'); $('dPix').classList.add('on');
+  if (!pixRaf) pixRaf = requestAnimationFrame(pixLoop);
   if (window.lensKick) requestAnimationFrame(window.lensKick);
 }
 function card(i){
