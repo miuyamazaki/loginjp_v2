@@ -455,7 +455,7 @@ const spin = {y:0, p:0};   // glide after a drag or a flick (degrees per ms), li
 const clampP = (p) => Math.max(-80, Math.min(80, p));
 let focusI = 0;
 const D2R = Math.PI / 180;
-const VISION_BLUR = 4;   // px of blur at the edge of the screen; none in the middle
+const VISION_BLUR = 2.5;   // px of blur at the edge of the screen; none in the middle
 function toCam(x, y, z, cy, sy, cp, sp){
   const xr = x * cy - z * sy, zr = x * sy + z * cy;          // turn
   return [xr, y * cp - zr * sp, y * sp + zr * cp];           // then tilt
