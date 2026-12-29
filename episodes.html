@@ -609,7 +609,27 @@ function zoomClose(){
 // Moving round the room works like a map: drag (or swipe) in any direction and it follows your hand, then glides
 // on when you let go; two-finger scroll on a trackpad looks round both ways; pinch (or ctrl + wheel) zooms in and out.
 const roomFree = () => view === 'list' && !zooming && $('detail').classList.contains('hidden');
-const degPx = () => 90 / geo().P * .9;                             // degrees per pixel of movement
+const degPx = () => 90 / geo().P * .9;
+// Left alone for 5 seconds, the room starts turning slowly by itself, a slow tour of the gallery.
+// Any touch, click, scroll, key or mouse movement stops it at once; 5 quiet seconds later it starts again.
+{
+  const IDLE = 5000, SPEED = 3 / 1000;   // degrees per ms: one full turn in about two minutes
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let quietSince = performance.now(), last = quietSince, ease = 0;
+  const wake = () => { quietSince = performance.now(); ease = 0; };
+  ['pointermove','pointerdown','wheel','keydown','touchstart'].forEach(t => addEventListener(t, wake, {passive:true, capture:true}));
+  (function tour(now = performance.now()){
+    const dt = Math.min(64, now - last); last = now;
+    if (!still.matches && !document.hidden && roomFree() && !spin.y && !spin.p && now - quietSince > IDLE){
+      ease = Math.min(1, ease + dt / 1500);                  // speed up gently over 1.5s
+      const d = SPEED * dt * ease;
+      cam.ty += d; cam.yaw += d;
+      cam.tp += (0 - cam.tp) * Math.min(1, dt / 2500);        // and level out slowly, to look along the walls
+      update();
+    }
+    requestAnimationFrame(tour);
+  })();
+}                             // degrees per pixel of movement
 const ZOOM0 = .2;   // the room starts a little zoomed in: the camera sits this far (of P) in from the middle
 const zoom0 = () => geo().P * ZOOM0;
 function zoomBy(d){ const P = geo().P; cam.tfz = cam.fz = Math.max(-P * .25, Math.min(P * .6, cam.fz + d)); update(); }
