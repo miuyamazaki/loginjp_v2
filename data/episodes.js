@@ -19,10 +19,10 @@ const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'
 // YouTube video per episode number. Episodes not listed link to the channel.
 const VIDEOS = {29:'https://youtu.be/HpnR50C65eI', 7:'https://youtu.be/pJ8EyNFg9Dk', 36:'https://youtu.be/QqUBoYmFyKI'};
 // A looping clip played faintly behind the picture and the info box while the episode is open.
-const CLIPS = {7:'video/ep07.mp4', 33:'video/ep33.mp4', 28:'video/ep28.mp4', 37:'video/ep37.mp4', 29:'video/ep29.mp4', 36:'video/ep36.mp4', 20:'video/ep20.mp4', 8:'video/ep08.mp4', 13:'video/ep13.mp4', 1:'video/ep01.mp4', 2:'video/ep02.mp4', 3:'video/ep03.mp4', 4:'video/ep04.mp4'};
+const CLIPS = {7:'video/ep07.mp4', 33:'video/ep33.mp4', 28:'video/ep28.mp4', 37:'video/ep37.mp4', 29:'video/ep29.mp4', 36:'video/ep36.mp4', 20:'video/ep20.mp4', 8:'video/ep08.mp4', 13:'video/ep13.mp4', 1:'video/ep01.mp4', 2:'video/ep02.mp4', 3:'video/ep03.mp4', 4:'video/ep04.mp4', 5:'video/ep05.mp4'};
 // Japanese shop names, shown with the English one on an episode's screen. Add more as [number]: 'name'.
 const JA = {7:'須山文具店'};
 // DJ for each episode, shown on its screen. Add more as [number]: 'name'.
-const DJS = {7:'Michika', 33:'FULLHOUSE', 28:'SHERELLE', 8:'DJ SHINTARO', 36:'BONOBO', 20:"BARRY CAN'T SWIM", 13:'MARZY', 1:'KANTA ANDO', 2:'Giuseppe', 3:'KIYOKO', 4:'Dr.Pay'};
+const DJS = {7:'Michika', 33:'FULLHOUSE', 28:'SHERELLE', 8:'DJ SHINTARO', 36:'BONOBO', 20:"BARRY CAN'T SWIM", 13:'MARZY', 1:'KANTA ANDO', 2:'Giuseppe', 3:'KIYOKO', 4:'Dr.Pay', 5:'Solaseed'};
 return {EPS, GENRE, PHOTOS, GENRE_LABEL, VIDEOS, CLIPS, JA, DJS};
 })();
