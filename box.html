@@ -222,8 +222,7 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .card{position:absolute;inset:0;pointer-events:none;font:700 15px/1 var(--sans);text-transform:uppercase;letter-spacing:-.01em}
 .detail.inroom .card{pointer-events:none}
 .card .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.card .bl,.card .br{position:absolute;top:50%;display:flex;gap:14px;align-items:stretch;transform:translateY(-50%)}
-.card .br{gap:10px;transform:translateY(-18px)}   /* first row level with the boxes on the left */
+.card .bl,.card .br{position:absolute;top:50%;display:flex;gap:6px;align-items:stretch;transform:translateY(-50%)}
 .card .bl{right:calc(50% + var(--sw) / 2 + 40px)}
 .card .br{left:calc(50% + var(--sw) / 2 + 40px);flex-wrap:wrap;width:max-content;max-width:calc(50% - var(--sw) / 2 - 64px)}
 .card .bx{pointer-events:auto;display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 13px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);text-decoration:none;white-space:nowrap;box-sizing:border-box;transition:background .15s,color .15s}
@@ -265,11 +264,9 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
     <div class="card">
       <button class="back" id="dBack" aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
       <h2 class="sr" id="dName"></h2>
-      <a id="dArticle" href="#" hidden></a>
-      <div class="bl"><span class="bx" id="dNum"></span><span class="bx" id="dDate"></span></div>
-      <div class="br">
-        <div class="row"><span class="bx" id="dWatch">Watch full set</span><a class="bx sq" id="dPlay" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener" aria-label="Watch the full set on YouTube"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg></a></div>
-      </div>
+      <span id="dNum" hidden></span><span id="dDate" hidden></span>
+      <div class="bl"><span class="bx" id="dWatch">Watch full set</span><a class="bx sq" id="dPlay" href="https://www.youtube.com/@loginnjp" target="_blank" rel="noopener" aria-label="Watch the full set on YouTube"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"/></svg></a></div>
+      <div class="br"><a class="bx" id="dArticle" href="#">Behind the Shutter <span aria-hidden="true">→</span></a></div>
     </div>
   </div>
   <div class="d-foot"><span id="dCount"></span></div>
