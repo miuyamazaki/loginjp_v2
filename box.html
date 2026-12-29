@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Room — The Shoten — login.jp</title>
-<meta name="claude:search" content="Room version of the episode index for The Shoten by login.jp: you stand inside a white box with the episodes scattered over its walls, floor and ceiling, and scrolling turns you around the room. Filter by genre, click a tile to turn to it, click again to open it, or switch to Release.">
+<meta name="claude:search" content="Room version of the episode index for The Shoten by login.jp: you stand inside a white box with the episodes scattered over its walls, floor and ceiling, and scrolling turns you around the room. Newest episode jumps to the latest upload; click a tile to turn to it, click again to open it, or switch to Release.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -102,14 +102,14 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
     <div class="view3d" id="view3d"><div class="cyl" id="cyl"></div></div>
     <div class="lens" aria-hidden="true"></div>
     <div class="tools" id="toolsList">
-      <div class="tags" id="tagsList" role="group" aria-label="Filter by genre"></div>
+      <div class="tags" id="tagsList" role="group" aria-label="Jump"></div>
       <div class="switch" role="group" aria-label="View">
         <button data-view="list" aria-pressed="true">Index</button>
         <button class="track" id="switch" aria-label="Switch between index and release"><span class="knob"></span></button>
         <button data-view="release" aria-pressed="false">Release</button>
       </div>
     </div>
-    <div class="empty hidden" id="emptyList">No episodes in this genre yet</div>
+    <div class="empty hidden" id="emptyList">No episodes yet</div>
     <div class="bar" id="bar">
       <span id="focus"></span>
       <div class="arrows">
@@ -135,7 +135,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 <section class="index hidden" id="index" aria-label="Episode index">
   <div class="left">
     <div class="pin">
-      <div class="tags" id="tagsIndex" role="group" aria-label="Filter by genre"></div>
+      <div class="tags" id="tagsIndex" role="group" aria-label="Jump"></div>
       <div class="preview" id="preview" aria-hidden="true"></div>
     </div>
   </div>
@@ -160,11 +160,11 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .release .empty{z-index:1}
 </style>
 <section class="release hidden" id="release" aria-label="Episodes, released">
-  <div class="tools" id="toolsRelease"><div class="tags" id="tagsRelease" role="group" aria-label="Filter by genre"></div></div>
+  <div class="tools" id="toolsRelease"><div class="tags" id="tagsRelease" role="group" aria-label="Jump"></div></div>
   <div class="lens" aria-hidden="true"></div>
   <div class="goal" id="goal" aria-hidden="true"><span id="goalText">Pull an episode up here to learn more</span></div>
   <div id="balls"></div>
-  <div class="empty hidden" id="emptyRelease">No episodes in this genre yet</div>
+  <div class="empty hidden" id="emptyRelease">No episodes yet</div>
 </section>
 
 <style>
@@ -327,11 +327,8 @@ function yawAt(p){
   const a = slots[((i0 % N) + N) % N].th, b0 = slots[(((i0 + 1) % N) + N) % N].th, b = b0 < a ? b0 + 360 : b0;
   return a + (b - a) * f;
 }
-function renderTags(){
-  const html = TAGS.map(([key,label]) => {
-    const count = key === 'all' ? all.length : all.filter(e => e.genre === key).length;
-    return `<button data-tag="${key}" aria-pressed="${tag===key}">${label} <small>(${count})</small></button>`;
-  }).join('');
+function renderTags(){   // no genre filters any more: one button that jumps to the latest upload
+  const html = `<button data-newest>Newest episode</button>`;
   $('tagsList').innerHTML = html; $('tagsIndex').innerHTML = html; $('tagsRelease').innerHTML = html;
 }
 
@@ -353,7 +350,7 @@ function rows(){
   ol.appendChild(head);
   ol.insertAdjacentHTML('beforeend', list.map((e,i) =>
     `<li><a href="#" data-i="${i}"><span>(EP #${e.num})</span><span>${esc(e.name)}</span><span class="r">${esc(e.date)}</span></a></li>`).join('') ||
-    '<li class="head" style="border:0;color:var(--mute)">No episodes in this genre yet</li>');
+    '<li class="head" style="border:0;color:var(--mute)">No episodes yet</li>');
   $('preview').innerHTML = '';
 }
 
@@ -549,6 +546,13 @@ stage.addEventListener('wheel', (ev) => {
   addEventListener('click', (ev) => { if (dragged){ dragged = false; ev.stopPropagation(); ev.preventDefault(); } }, true);   // a drag is not a click
 }
 
+function newest(){   // turn to the latest upload and open it
+  const e = list[0]; if (!e) return;
+  const d = $('detail');
+  if (!d.classList.contains('hidden')){ if (cur !== 0) show(0); return; }   // info already open: fly over to it
+  if (view !== 'list') setView('list');
+  requestAnimationFrame(() => zoomOpen(e));
+}
 function setView(v){
   view = v;
   document.body.classList.toggle('is-index', v === 'index');
@@ -557,7 +561,7 @@ function setView(v){
   $('index').classList.toggle('hidden', v !== 'index');
   $('release').classList.toggle('hidden', v !== 'release');
   document.querySelectorAll('.switch [data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
-  $(v === 'release' ? 'toolsRelease' : 'toolsList').appendChild(document.querySelector('.switch'));   // the switch sits at the right end of the genre tags
+  $(v === 'release' ? 'toolsRelease' : 'toolsList').appendChild(document.querySelector('.switch'));   // the switch sits at the right end of the tools row
   scrollTo({top:0, behavior:'instant'});
   if (v === 'list'){ layout(); scrollTo({top: home(), behavior:'instant'}); }
   if (v === 'release') release.start(); else release.stop();
@@ -665,8 +669,7 @@ function close(){
 }
 
 document.addEventListener('click', (ev) => {
-  const t = ev.target.closest('[data-tag]');
-  if (t){ tag = t.dataset.tag; renderTags(); renderList(); scrollTo({top: view === 'list' && list.length ? home() : 0, behavior:'instant'}); return; }
+  if (ev.target.closest('[data-newest]')){ newest(); return; }
   const tile = ev.target.closest('.tile');
   if (tile){   // any picture opens its episode, the repeats too: the camera zooms into the one you clicked
     const echo = tile.classList.contains('echo');
