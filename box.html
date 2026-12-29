@@ -93,6 +93,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .stage .clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}   /* plays unseen: the soft layer shows it */
 .stage .soft{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .stage .soft.on{opacity:1}
+.stage .soft:not(.on){transition:none}   /* the old clip goes at once; the new one fades in */
 /* the clear spot: where the pointer rests on an episode screen with a clip, the clip comes into focus there */
 .stage .sharp{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;
   -webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%);
@@ -719,10 +720,15 @@ addEventListener('click', (ev) => {
 function clip(e){   // the episode's looping clip, at the back of the room
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
   stage.classList.toggle('clipping', !!u); $('detail').classList.toggle('noclip', !u);
-  if (!u){ v.classList.remove('on'); $('dPix').classList.remove('on'); $('dSoft').classList.remove('on'); v.pause(); return; }
-  if (v.getAttribute('src') !== u){ v.src = u; }
+  const wipe = () => ['dSoft', 'dSharp'].forEach(id => { const c = $(id); c.getContext('2d').clearRect(0, 0, c.width, c.height); });
+  if (!u){ v.classList.remove('on'); $('dPix').classList.remove('on'); $('dSoft').classList.remove('on'); v.pause(); wipe(); return; }
+  if (v.getAttribute('src') !== u){   // a new clip: drop the last one's frame at once, show this one from its own first frame
+    $('dSoft').classList.remove('on'); wipe();
+    v.src = u;
+    v.addEventListener('loadeddata', () => { if (v.getAttribute('src') === u && v.classList.contains('on')) $('dSoft').classList.add('on'); }, {once: true});
+  } else if (v.readyState >= 2) $('dSoft').classList.add('on');
   const p = v.play(); if (p) p.catch(() => {});
-  v.classList.add('on'); $('dPix').classList.add('on'); $('dSoft').classList.add('on');
+  v.classList.add('on'); $('dPix').classList.add('on');
   if (!softRaf) softRaf = requestAnimationFrame(softLoop);
 }
 // The name trail: as the pointer moves over the info view, the shop's name, the DJ and the month appear in
