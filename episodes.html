@@ -64,6 +64,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .tools .tags{justify-content:flex-start;flex:1 1 auto}
 .tools .switch{margin-left:auto}
+body:has(#detail:not(.hidden)) .switch{pointer-events:none;visibility:hidden}   /* episode screen open: the Gallery/Index switch can't be hit by mistake when closing */
 @media (max-width:700px),(hover:none) and (pointer:coarse){.cyl .tile .photo,.cyl .tile .disc{filter:none!important}}   /* phones: no edge blur */
 /* search: above the Newest episode button; matches show in a list under the box */
 .tools{align-items:flex-start}
@@ -1047,8 +1048,9 @@ $('rows').addEventListener('focusin', hover);
 $('rows').addEventListener('mouseout', (ev) => { const a = ev.target.closest('a[data-i]'); if (a && !a.contains(ev.relatedTarget)) unpeek(); });   // only while the pointer is on a line
 $('rows').addEventListener('focusout', unpeek);
 const VIEWS = ['list','index'];   // Gallery (the room) and Index (the text list)
-$('switch').addEventListener('click', () => setView(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]));
-document.querySelectorAll('.switch [data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+const epOpen = () => !$('detail').classList.contains('hidden');   // while an episode screen is open, the switch does nothing
+$('switch').addEventListener('click', () => { if (!epOpen()) setView(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]); });
+document.querySelectorAll('.switch [data-view]').forEach(b => b.addEventListener('click', () => { if (!epOpen()) setView(b.dataset.view); }));
 $('prev').addEventListener('click', () => go(-1));
 $('next').addEventListener('click', () => go(1));
 $('dPrev').addEventListener('click', () => show(cur - 1));   // on the episode screen: the previous / next episode, like the arrow keys
