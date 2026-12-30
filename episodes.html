@@ -364,8 +364,12 @@ const all = EPS.map(([n,name,date]) => ({n, num:String(n).padStart(2,'0'), name,
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FULL = new Set([]);   // full-frame photos (the rest are cut-outs on white)
-const art = (e) => (e.back ? `<span class="photo back" style="background-image:url('${esc(e.back)}')"></span>` : '') +   // the photo behind a cut-out, when there is one
-  (e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${esc(e.photo)}')${e.back && e.fs !== 1 ? `;--fs:${e.fs}` : ''}"></span>` : '<span class="disc"></span>');
+// small = the light copy (images/thumb/, about 420px) for the gallery and other small places; the full size
+// loads only for the episode you open and the ones either side of it
+const thumb = (u) => u.replace(/^images\/([^/]+)\.\w+$/, 'images/thumb/$1.webp');
+const art = (e, small) => { const u = (x) => esc(small ? thumb(x) : x);
+  return (e.back ? `<span class="photo back" style="background-image:url('${u(e.back)}')"></span>` : '') +   // the photo behind a cut-out, when there is one
+  (e.photo ? `<span class="photo${FULL.has(e.n) ? ' full' : ''}" style="background-image:url('${u(e.photo)}')${e.back && e.fs !== 1 ? `;--fs:${e.fs}` : ''}"></span>` : '<span class="disc"></span>'); };
 
 let fromIndex = 0, tag = 'all', view = 'list', list = all, tiles = [], ticking = false, lastFocus = null;
 const rail = $('top'), cyl = $('cyl'), stage = rail.querySelector('.stage');
@@ -381,7 +385,8 @@ function geo(){
 // episodes land scattered round the middle band, EP #01 first, and each new episode takes the next cell: the
 // globe fills up gradually. While there are few episodes, each one is also repeated in more cells (up to the
 // top and down to the bottom) so the globe never looks empty.
-const REPEATS = 2;                 // extra copies of each episode, for now
+const PHONE = matchMedia('(max-width: 700px), (hover: none) and (pointer: coarse)');   // phones and tablets
+const REPEATS = () => PHONE.matches ? 0 : 2;   // extra copies of each episode (none on phones, to keep them light)
 let slots = [], echoes = [], started = false;
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffled(a, seed){ const r = rng(seed); a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -409,7 +414,7 @@ function placeSlots(N, g){
   const used = new Set();
   order.forEach((i, k) => { const q = MAIN[k % MAIN.length]; used.add(key(q)); out[i] = cellPos(q, g); });
   echoes = [];
-  const want = Math.min(N * REPEATS, 150);
+  const want = Math.min(N * REPEATS(), 150);
   for (const q of REST){
     if (echoes.length >= want) break;
     if (used.has(key(q))) continue;
@@ -431,7 +436,7 @@ function renderTags(){   // no genre filters any more: one button that jumps to 
 function renderList(){
   started = false;   // face the newest episode of the new list
   list = tag === 'all' ? all : all.filter(e => e.genre === tag);
-  cyl.innerHTML = list.map((e,i) => `<button class="tile" data-i="${i}" aria-label="EP #${e.num} ${esc(e.name)}">${art(e)}</button>`).join('');
+  cyl.innerHTML = list.map((e,i) => `<button class="tile" data-i="${i}" aria-label="EP #${e.num} ${esc(e.name)}">${art(e, true)}</button>`).join('');
   tiles = [...cyl.children];
   $('emptyList').classList.toggle('hidden', list.length > 0);
   $('bar').classList.toggle('hidden', list.length === 0);
@@ -461,7 +466,7 @@ function layout(){
   slots = placeSlots(N, g);
   if (!started && N){ started = true; face(0); cam.yaw = cam.ty; cam.pitch = cam.tp; cam.fz = cam.tfz = g.P * ZOOM0; }   // start facing the newest episode
   cyl.querySelectorAll('.echo').forEach(e => e.remove());
-  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map((o, j) => `<span class="tile echo" data-e="${j}" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of])}</span>`).join(''));
+  if (N) cyl.insertAdjacentHTML('beforeend', echoes.map((o, j) => `<span class="tile echo" data-e="${j}" data-of="${o.of}" data-x="${o.x}" data-y="${o.y}" data-z="${o.z}" aria-hidden="true" style="transform:translate3d(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px,${o.z.toFixed(1)}px) ${o.t}">${art(list[o.of], true)}</span>`).join(''));
   const sz = g.c * .97;
   cyl.querySelectorAll('.echo').forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
   tiles.forEach(t => { t.style.width = t.style.height = sz + 'px'; t.style.margin = `-${sz/2}px 0 0 -${sz/2}px`; });
@@ -639,6 +644,9 @@ function zoomOpen(e, at){
   zooming = true; spin.y = spin.p = 0; cam.tfz = 0;   // the fly-in is worked out from the unzoomed view; the zoom eases out on the way in
   zoomAt = at && at.w != null ? at : null;
   const t = zoomTarget(i, zoomAt);
+  fullAt(i);
+  const hit = zoomAt ? cyl.querySelector(`.echo[data-e="${echoes.indexOf(zoomAt)}"]`) : tiles[i];   // the picture you fly into, sharp all the way in
+  if (hit && !hit._full){ hit._full = true; hit.innerHTML = art(e); }
   sharpen(i);
   cam.ty = t.yaw; cam.tp = t.pitch; cam.tx = t.x; cam.tyy = t.y; cam.tz = t.z;
   stage.classList.add('zoomed');
@@ -677,7 +685,7 @@ const degPx = () => 90 / geo().P * .9;
   ['pointermove','pointerdown','wheel','keydown','touchstart'].forEach(t => addEventListener(t, wake, {passive:true, capture:true}));
   (function tour(now = performance.now()){
     const dt = Math.min(64, now - last); last = now;
-    if (!still.matches && !document.hidden && roomFree() && !spin.y && !spin.p && now - quietSince > IDLE){
+    if (!still.matches && !PHONE.matches && !document.hidden && roomFree() && !spin.y && !spin.p && now - quietSince > IDLE){
       if (now > w.next) pick(now);
       ease = Math.min(1, ease + dt / 1500);                  // speed up gently over 1.5s
       const k = Math.min(1, dt / 1800);                       // and turn smoothly from one direction to the next
@@ -826,7 +834,11 @@ const track = () => $('track');
 function buildTrack(){
   if (trackFor === list) return;
   trackFor = list;
-  track().innerHTML = list.map((e,i) => `<button class="slide" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${art(e)}</button>`).join('');
+  track().innerHTML = list.map((e,i) => `<button class="slide" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${art(e, true)}</button>`).join('');
+}
+function fullAt(i){   // the episode screen: full-size pictures for this episode and its neighbours
+  const n = list.length, sl = track().children;
+  for (const k of [i, i + 1, i - 1]){ const j = (k + n) % n, el = sl[j]; if (el && !el._full){ el._full = true; el.innerHTML = art(list[j]); } }
 }
 function slideStep(){
   const sl = track().querySelector('.slide');
@@ -957,7 +969,7 @@ function flyTo(i){   // inside the room: the camera flies to the episode's tile,
 }
 function show(i, instant){
   const n = list.length; i = (i + n) % n;
-  card(i);
+  card(i); fullAt(i);
   if ($('detail').classList.contains('inroom')){ if (slots[i] && !instant) flyTo(i); return; }   // on opening the camera is already there
   track().scrollTo({left: i * slideStep(), behavior: instant ? 'instant' : 'smooth'});
 }
@@ -1019,7 +1031,7 @@ const hover = (ev) => {
   if (!row) return;
   $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on'));
   row.classList.add('on');
-  $('preview').innerHTML = art(list[+row.dataset.i]);
+  $('preview').innerHTML = art(list[+row.dataset.i], true);
   $('preview').classList.add('on'); $('index').classList.add('peeking');
 };
 const unpeek = () => { $('rows').querySelectorAll('a.on').forEach(a => a.classList.remove('on')); $('preview').innerHTML = ''; $('preview').classList.remove('on'); $('index').classList.remove('peeking'); };
@@ -1113,7 +1125,7 @@ const release = (() => {
 
   function build(){
     size();
-    wrap.innerHTML = list.map((e,i) => `<button class="ball" data-b="${i}" aria-label="EP #${e.num} ${esc(e.name)}: open info">${art(e)}</button>`).join('');
+    wrap.innerHTML = list.map((e,i) => `<button class="ball" data-b="${i}" aria-label="EP #${e.num} ${esc(e.name)}: open info">${art(e, true)}</button>`).join('');
     const els = [...wrap.children], d = R * 2, gap = R * .5;
     const cols = Math.max(1, Math.floor((W - 32 + gap) / (d + gap))), rowsN = Math.ceil(list.length / cols);
     const x0 = (W - (cols * d + (cols - 1) * gap)) / 2 + R, y0 = Math.max(70 + R, (H - (rowsN * d + (rowsN - 1) * gap)) / 2 + R);
