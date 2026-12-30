@@ -431,7 +431,7 @@ function yawAt(p){
   return a + (b - a) * f;
 }
 function renderTags(){   // no genre filters any more: one button that jumps to the latest upload
-  const html = `<div class="find"><input type="search" class="q" placeholder="Search episodes" aria-label="Search episodes by name, DJ or number" autocomplete="off" spellcheck="false"><ul class="hits" role="listbox" hidden></ul></div><button data-newest>Newest episode</button>`;
+  const html = `<div class="find"><input type="search" class="q" placeholder="Search episodes" aria-label="Search episodes by name, DJ or number" autocomplete="off" spellcheck="false"><ul class="hits" role="listbox" hidden></ul></div><button data-newest>Newest episode: ${esc((all[0] || {}).name || '')}</button>`;   // names the latest upload
   $('tagsList').innerHTML = html; $('tagsIndex').innerHTML = html; $('tagsRelease').innerHTML = html;
 }
 
