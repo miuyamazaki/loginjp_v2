@@ -64,6 +64,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .tools .tags{justify-content:flex-start;flex:1 1 auto}
 .tools .switch{margin-left:auto}
+@media (max-width:700px),(hover:none) and (pointer:coarse){.cyl .tile .photo,.cyl .tile .disc{filter:none!important}}   /* phones: no edge blur */
 /* search: above the Newest episode button; matches show in a list under the box */
 .tools{align-items:flex-start}
 .tools .tags{flex-direction:column;align-items:flex-start;gap:6px}
@@ -514,6 +515,7 @@ function update(){
   // how far a picture sits from the middle of the screen (0 in the middle, 1 at the edge), for the vision blur
   const W2 = stage.clientWidth / 2, H2 = stage.clientHeight / 2, ez = cam.oz + cam.fz;
   const soften = (t, x, y, z) => {
+    if (PHONE.matches){ if (t._b !== '0'){ t._b = '0'; t.style.setProperty('--b', '0px'); } return; }   // no edge blur on phones: everything sharp, and lighter to draw
     const v = toCam(x, y, z, cy, sy, cp, sp), dz = -(v[2] + ez);
     const d = dz > 1 ? Math.hypot((v[0] + cam.ox) / dz * g.P / W2, (v[1] + cam.oy) / dz * g.P / H2) : 2;
     const k = Math.min(1, Math.max(0, (d - .22) / .78)), b = (VISION_BLUR * k * k).toFixed(1);
