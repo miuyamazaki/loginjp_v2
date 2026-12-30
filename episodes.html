@@ -69,6 +69,7 @@ body:has(#detail:not(.hidden)) .switch{pointer-events:none;visibility:hidden}   
 /* search: above the Latest episode button; matches show in a list under the box */
 .tools{align-items:flex-start}
 .tools .tags{flex-direction:column;align-items:flex-start;gap:6px}
+@media(max-width:700px),(hover:none) and (pointer:coarse){.tools{flex-direction:column;align-items:flex-start;gap:2px}.tools .switch{margin-left:-6px}}   /* phones: the Gallery/Index switch sits on the left, under Latest episode */
 .find{position:relative;z-index:4}
 .find .q{width:220px;height:28px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 11px var(--sans);outline:none;-webkit-appearance:none;appearance:none}
 .find .q::placeholder{color:var(--mute);text-transform:uppercase}
