@@ -638,21 +638,34 @@ function zoomClose(){
 // on when you let go; two-finger scroll on a trackpad looks round both ways; pinch (or ctrl + wheel) zooms in and out.
 const roomFree = () => view === 'list' && !zooming && $('detail').classList.contains('hidden');
 const degPx = () => 90 / geo().P * .9;
-// Left alone for 5 seconds, the room starts turning slowly by itself, a slow tour of the gallery.
+// Left alone for 5 seconds, the room starts wandering slowly by itself, a slow tour of the gallery: it turns one
+// way and then the other, looks up and down, and drifts in and out, picking a new direction every few seconds.
 // Any touch, click, scroll, key or mouse movement stops it at once; 5 quiet seconds later it starts again.
 {
-  const IDLE = 5000, SPEED = 3 / 1000;   // degrees per ms: one full turn in about two minutes
+  const IDLE = 5000;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const rnd = (a, b) => a + Math.random() * (b - a);
   let quietSince = performance.now(), last = quietSince, ease = 0;
-  const wake = () => { quietSince = performance.now(); ease = 0; };
+  const w = {vy:0, vp:0, ty:0, tp:0, next:0};                // current and target turning speeds (degrees per ms)
+  const pick = (now) => {
+    w.ty = rnd(.0015, .005) * (Math.random() < .35 ? -1 : 1) * (w.ty < 0 && Math.random() < .5 ? -1 : 1);   // left or right, sometimes reversing
+    const P = cam.tp;                                           // look up or down, but come back towards level near the limits
+    w.tp = P > 18 ? rnd(-.004, -.001) : P < -18 ? rnd(.001, .004) : rnd(-.003, .003);
+    cam.tfz = zoom0() + geo().P * rnd(-.08, .14);               // drift a little closer or further away
+    w.next = now + rnd(3500, 8000);
+  };
+  const wake = () => { quietSince = performance.now(); ease = 0; w.vy = w.vp = 0; w.next = 0; };
   ['pointermove','pointerdown','wheel','keydown','touchstart'].forEach(t => addEventListener(t, wake, {passive:true, capture:true}));
   (function tour(now = performance.now()){
     const dt = Math.min(64, now - last); last = now;
     if (!still.matches && !document.hidden && roomFree() && !spin.y && !spin.p && now - quietSince > IDLE){
+      if (now > w.next) pick(now);
       ease = Math.min(1, ease + dt / 1500);                  // speed up gently over 1.5s
-      const d = SPEED * dt * ease;
-      cam.ty += d; cam.yaw += d;
-      cam.tp += (0 - cam.tp) * Math.min(1, dt / 2500);        // and level out slowly, to look along the walls
+      const k = Math.min(1, dt / 1800);                       // and turn smoothly from one direction to the next
+      w.vy += (w.ty - w.vy) * k; w.vp += (w.tp - w.vp) * k;
+      const dy = w.vy * dt * ease, dp = w.vp * dt * ease;
+      cam.ty += dy; cam.yaw += dy;
+      cam.tp = cam.pitch = Math.max(-28, Math.min(28, cam.tp + dp));
       update();
     }
     requestAnimationFrame(tour);
