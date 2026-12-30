@@ -125,6 +125,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .stage .clip{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}   /* plays unseen: the soft layer shows it */
 .stage .soft{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;transition:opacity .6s ease}
 .stage .soft.on{opacity:1}
+.no-canvas-filter .stage .soft{inset:-10%;width:120%;height:120%;filter:blur(22px) saturate(1.55) brightness(1.12) contrast(1.04)}   /* Safari: smooth the stretched clip here */
 .stage .soft:not(.on){transition:none}   /* the old clip goes at once; the new one fades in */
 /* the clear spot: where the pointer rests on an episode screen with a clip, the clip comes into focus there */
 .stage .sharp{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;
@@ -847,6 +848,10 @@ function slideStep(){
   return sl ? sl.offsetWidth + parseFloat(getComputedStyle(track()).columnGap || 0) : 1;
 }
 let softRaf = 0;
+// Safari (every browser on iPhone) cannot blur inside a canvas, so there the tiny clip was stretched with no blur and
+// showed as big blocks: in that case the blur and colour are done by CSS on the canvas instead
+const CANVAS_FILTER = typeof document.createElement('canvas').getContext('2d').filter === 'string';
+if (!CANVAS_FILTER) document.documentElement.classList.add('no-canvas-filter');
 function softLoop(){   // the clip drawn at 1/18 size, soft and saturated; CSS stretches it over the screen
   const v = $('dClip'), c = $('dSoft');
   if (!v.classList.contains('on')){ softRaf = 0; return; }
@@ -854,7 +859,7 @@ function softLoop(){   // the clip drawn at 1/18 size, soft and saturated; CSS s
   if (c.width !== W || c.height !== H){ c.width = W; c.height = H; }
   if (v.readyState >= 2 && v.videoWidth){
     const k = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
-    const x = c.getContext('2d'); x.filter = 'blur(1.6px) saturate(1.55) brightness(1.12) contrast(1.04)';
+    const x = c.getContext('2d'); if (CANVAS_FILTER) x.filter = 'blur(1.6px) saturate(1.55) brightness(1.12) contrast(1.04)';
     x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h);
   }
   sharpen(v);
