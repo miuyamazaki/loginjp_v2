@@ -321,12 +321,12 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail.noclip .d-nav .arrows button{color:var(--mute);filter:none}
 .detail.noclip .d-nav .arrows button:hover{color:var(--ink)}
 @media(max-width:760px){
-  .detail{overflow-y:auto}.detail .stage2{position:static;padding:124px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:20px}
-  .detail{--sw:min(88vw,440px);--gap:16px}
+  .detail{overflow-y:auto}.detail .stage2{position:absolute;inset:0;padding:0 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}   /* the picture sits in the middle of the screen */
+  .detail{--sw:min(66vw,300px);--gap:16px}   /* smaller on phones */
   .strip{position:relative;inset:auto;width:calc(100% + 40px);margin-inline:-20px;height:var(--sw);padding-inline:calc((100vw - var(--sw)) / 2);scroll-padding-inline:calc((100vw - var(--sw)) / 2);flex:none}   /* the strip spans the screen: centre on it */
   .slide{scroll-snap-align:center}
   .d-foot{display:none}
-  .d-nav{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto 28px;width:max-content}
+  .d-nav{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);margin:0;width:max-content}   /* the name and arrows stay at the bottom */
   .card{position:relative;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
   .card .bl,.card .br{position:static;transform:none;max-width:none;justify-content:center}
   .card .back{position:fixed;top:72px;right:16px}
