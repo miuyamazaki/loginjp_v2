@@ -71,7 +71,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tags small{margin-left:3px;font-size:inherit}
 .rail{position:relative;margin-top:-64px}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden}
-/* the index as a room: you stand inside a white box tiled with the episodes, and scrolling turns you around */
+/* the index as a globe: you stand inside a white sphere tiled with the episodes, and scrolling turns you around */
 .view3d{position:absolute;inset:0;perspective:var(--persp,430px);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
 .view3d.drag,.view3d.drag .tile{cursor:grabbing}
 .view3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(255,255,255,0) 45%,rgba(255,255,255,.95) 100%)}
@@ -359,33 +359,35 @@ function geo(){
   const c = 2 * P / 9;                                                        // one grid cell: 9 across a wall
   return {P, c, R:4.5 * c, H:3 * c};                                          // half width/depth and half height of the room
 }
-// The room hides a grid: 9 columns by 6 rows on each wall, 9 by 9 on the floor and ceiling. Every cell has a
-// fixed place in a random-looking order, so episodes land scattered round the room, EP #01 first, and each
-// new episode takes the next cell: the room fills up gradually. While there are few episodes, each one is
-// also repeated in more cells (walls, floor and ceiling) so the room never looks empty.
+// The room is a sphere you stand in the middle of, like the inside of a globe. Its surface is cut into cells
+// along lines of latitude, each picture facing you. Every cell has a fixed place in a random-looking order, so
+// episodes land scattered round the middle band, EP #01 first, and each new episode takes the next cell: the
+// globe fills up gradually. While there are few episodes, each one is also repeated in more cells (up to the
+// top and down to the bottom) so the globe never looks empty.
 const REPEATS = 2;                 // extra copies of each episode, for now
 let slots = [], echoes = [], started = false;
 function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function shuffled(a, seed){ const r = rng(seed); a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-// episodes hang on the walls, away from the very top and bottom rows; the repeats go anywhere left over
-const WALL = []; for (let w = 0; w < 4; w++) for (let row = 0; row < 6; row++) for (let col = 0; col < 9; col++) WALL.push({w, col, row});
-const MAIN = shuffled(WALL.filter(q => q.row >= 1 && q.row <= 4), 37);
-const REST = shuffled([...WALL, ...[1, -1].flatMap(f => Array.from({length:81}, (_, k) => ({f, cx:k % 9, cz:Math.floor(k / 9)})))], 11);
-function wallPos(w, col, row, g){
-  const {R, H, c} = g, u = -R + c/2 + col*c, y = -H + c/2 + row*c;
-  // front, right, back, left wall: walking round clockwise
-  const p = [[u, y, -R, 0], [R, y, u, -90], [-u, y, R, 180], [-R, y, -u, 90]][w];
-  return {x:p[0], y:p[1], z:p[2], t:`rotateY(${p[3]}deg)`};
+const SPHERE = 5.2, SPACING = 1.1;   // the globe's radius and the distance between pictures, in grid cells
+const BANDS = Math.round(Math.PI * SPHERE / SPACING);   // lines of latitude from the top to the bottom
+const CELLS = [];
+for (let b = 0; b <= BANDS; b++){
+  const lat = -90 + 180 * b / BANDS, n = Math.max(1, Math.floor(2 * Math.PI * SPHERE * Math.cos(lat * Math.PI / 180) / SPACING));
+  for (let k = 0; k < n; k++) CELLS.push({b, k, lat, lon: (360 * (k + (b % 2) * .5) / n) % 360});
 }
+// episodes go round the middle of the globe, near eye level; the repeats go anywhere left over
+const MAIN = shuffled(CELLS.filter(q => Math.abs(q.lat) <= 32), 37);
+const REST = shuffled(CELLS, 11);
 function cellPos(q, g){
-  const o = q.f ? {x:-g.R + g.c/2 + q.cx*g.c, y:q.f * g.H, z:-g.R + g.c/2 + q.cz*g.c, t:`rotateX(${q.f * 90}deg)`}
-                : Object.assign(wallPos(q.w, q.col, q.row, g), {w:q.w, col:q.col, row:q.row});
-  o.th = (Math.atan2(-o.x, -o.z) * 180 / Math.PI + 360) % 360;
+  const Rs = SPHERE * g.c, L = q.lat * Math.PI / 180, T = q.lon * Math.PI / 180;
+  const o = {x: -Rs * Math.cos(L) * Math.sin(T), y: Rs * Math.sin(L), z: -Rs * Math.cos(L) * Math.cos(T),
+             t: `rotateY(${q.lon.toFixed(2)}deg) rotateX(${q.lat.toFixed(2)}deg)`, w: 0, lat: q.lat};   // facing the middle
+  o.th = q.lon;
   return o;
 }
 function placeSlots(N, g){
   const order = list.map((e, i) => i).sort((a, b) => list[a].n - list[b].n);   // oldest first
-  const out = new Array(N), key = q => q.f ? `f${q.f}:${q.cx}:${q.cz}` : `${q.w}:${q.col}:${q.row}`;
+  const out = new Array(N), key = q => `${q.b}:${q.k}`;
   const used = new Set();
   order.forEach((i, k) => { const q = MAIN[k % MAIN.length]; used.add(key(q)); out[i] = cellPos(q, g); });
   echoes = [];
@@ -567,11 +569,10 @@ function zoomTarget(i, at){
   if (wasHidden){ d.classList.add('hidden'); d.style.visibility = ''; }
   const sz = g.c * .97, dist = sz * g.P / r.width;                // how far away the tile must be to look that big
   const sx = r.left + r.width / 2 - stage.clientWidth / 2, sy = r.top + r.height / 2 - stage.clientHeight / 2;
-  // face the tile's wall square on (so the tile is not seen at an angle), then slide the camera to it
-  const wc = [[0,-1],[1,0],[0,1],[-1,0]][o.w];
-  const yawN = Math.atan2(-wc[0], -wc[1]) / D2R, yaw = cam.ty + ((((yawN - cam.ty) % 360) + 540) % 360 - 180);
-  const [xc, yc, zc] = toCam(o.x, o.y, o.z, Math.cos(yaw * D2R), Math.sin(yaw * D2R), 1, 0);
-  return {yaw, pitch: 0, x: sx * dist / g.P - xc, y: sy * dist / g.P - yc, z: -zc - dist};
+  // face the tile square on (so it is not seen at an angle), then slide the camera to it
+  const yaw = cam.ty + ((((o.th - cam.ty) % 360) + 540) % 360 - 180), pitch = -(o.lat || 0);
+  const [xc, yc, zc] = toCam(o.x, o.y, o.z, Math.cos(yaw * D2R), Math.sin(yaw * D2R), Math.cos(pitch * D2R), Math.sin(pitch * D2R));
+  return {yaw, pitch, x: sx * dist / g.P - xc, y: sy * dist / g.P - yc, z: -zc - dist};
 }
 // ---------- the lens ----------
 {
