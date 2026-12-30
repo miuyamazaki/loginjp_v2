@@ -64,6 +64,22 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .tools .tags{justify-content:flex-start;flex:1 1 auto}
 .tools .switch{margin-left:auto}
+/* search: above the Newest episode button; matches show in a list under the box */
+.tools{align-items:flex-start}
+.tools .tags{flex-direction:column;align-items:flex-start;gap:6px}
+.find{position:relative;z-index:4}
+.find .q{width:220px;height:28px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 11px var(--sans);outline:none;-webkit-appearance:none;appearance:none}
+.find .q::placeholder{color:var(--mute)}
+.find .q::-webkit-search-cancel-button{filter:grayscale(1) brightness(.4);cursor:pointer}
+.find .q:focus{box-shadow:0 0 0 1px var(--ink)}
+.find .hits{position:absolute;left:0;top:100%;width:max(220px,100%);max-height:min(320px,50vh);overflow-y:auto;margin:-1px 0 0;padding:0;list-style:none;background:#fff;border:1px solid var(--ink);overscroll-behavior:contain}
+.find .hits[hidden]{display:none}
+.find .hits li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 8px;padding:7px 10px;font:500 11px/1.35 var(--sans);cursor:pointer;color:var(--ink)}
+.find .hits li small{grid-column:2;color:var(--mute);font:400 10px var(--mono)}
+.find .hits li[aria-selected=true],.find .hits li:hover{background:var(--ink);color:#fff}
+.find .hits li[aria-selected=true] small,.find .hits li:hover small{color:#ccc}
+.find .hits .none{display:block;color:var(--mute);cursor:default}
+.find .hits .none:hover{background:#fff;color:var(--mute)}
 .tags button{height:28px;padding:0 10px;border-radius:0;font:500 11px var(--sans);border:1px solid var(--ink);background:#fff;color:var(--ink)}
 .tags button[aria-pressed=true]{background:var(--ink);color:#fff}
 .tags button{transition:background .15s,color .15s}
@@ -407,7 +423,7 @@ function yawAt(p){
   return a + (b - a) * f;
 }
 function renderTags(){   // no genre filters any more: one button that jumps to the latest upload
-  const html = `<button data-newest>Newest episode</button>`;
+  const html = `<div class="find"><input type="search" class="q" placeholder="Search episodes" aria-label="Search episodes by name, DJ or number" autocomplete="off" spellcheck="false"><ul class="hits" role="listbox" hidden></ul></div><button data-newest>Newest episode</button>`;
   $('tagsList').innerHTML = html; $('tagsIndex').innerHTML = html; $('tagsRelease').innerHTML = html;
 }
 
@@ -740,6 +756,51 @@ function newest(){   // turn to the latest upload and open it
   if (!d.classList.contains('hidden')){ if (cur !== 0) show(0); return; }   // info already open: fly over to it
   if (view !== 'list') setView('list');
   requestAnimationFrame(() => zoomOpen(e));
+}
+function openEp(e){   // open any episode, the same way as Newest episode
+  const i = list.indexOf(e); if (i < 0) return;
+  const d = $('detail');
+  if (!d.classList.contains('hidden')){ if (cur !== i) show(i); return; }
+  if (view !== 'list') setView('list');
+  requestAnimationFrame(() => zoomOpen(e));
+}
+// Search: type a word (the shop's name, the DJ, the episode number, the month) and pick from the matches
+{
+  const norm = (t) => String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // Ōnogame finds onogame
+  const text = (e) => norm([e.name, (window.LOGINJP.DJS || {})[e.n] || '', (window.LOGINJP.JA || {})[e.n] || '', e.date, '#' + e.num, 'ep' + e.num, 'ep ' + e.num, 'ep' + e.n].join(' '));
+  const find = (q) => {
+    const words = norm(q).trim().split(/\s+/).filter(Boolean); if (!words.length) return [];
+    const num = /^#?(?:ep\s*)?0*(\d{1,3})$/.exec(norm(q).trim());
+    return list.filter(e => num ? e.n === +num[1] : words.every(w => text(e).includes(w) || text(e).replace(/\s+/g, '').includes(w)));
+  };
+  const box = (el) => el.closest('.find');
+  const draw = (f) => {
+    const q = f.querySelector('.q'), ul = f.querySelector('.hits'), hits = find(q.value);
+    f._hits = hits; f._sel = hits.length ? 0 : -1;
+    if (!q.value.trim()){ ul.hidden = true; ul.innerHTML = ''; return; }
+    ul.innerHTML = hits.length ? hits.map((e, k) => `<li role="option" data-k="${k}" aria-selected="${k === 0}"><span>EP #${e.num}</span><span>${esc(e.name)}</span><small>${esc((window.LOGINJP.DJS || {})[e.n] || '')}${(window.LOGINJP.DJS || {})[e.n] ? ' · ' : ''}${esc(e.date)}</small></li>`).join('')
+                               : '<li class="none">No episodes found</li>';
+    ul.hidden = false;
+  };
+  const mark = (f) => f.querySelectorAll('.hits li[data-k]').forEach(li => { const on = +li.dataset.k === f._sel; li.setAttribute('aria-selected', on); if (on) li.scrollIntoView({block:'nearest'}); });
+  const pick = (f, k) => { const e = f._hits && f._hits[k]; if (!e) return; const q = f.querySelector('.q'); q.value = ''; draw(f); q.blur(); openEp(e); };
+  document.addEventListener('input', (ev) => { if (ev.target.matches('.find .q')) draw(box(ev.target)); });
+  document.addEventListener('focusin', (ev) => { if (ev.target.matches('.find .q')) draw(box(ev.target)); });
+  document.addEventListener('keydown', (ev) => {
+    if (!ev.target.matches || !ev.target.matches('.find .q')) return;
+    ev.stopPropagation();                                 // typing here never turns the room
+    const f = box(ev.target), n = (f._hits || []).length;
+    if (ev.key === 'ArrowDown' && n){ ev.preventDefault(); f._sel = (f._sel + 1) % n; mark(f); }
+    else if (ev.key === 'ArrowUp' && n){ ev.preventDefault(); f._sel = (f._sel - 1 + n) % n; mark(f); }
+    else if (ev.key === 'Enter'){ ev.preventDefault(); pick(f, Math.max(0, f._sel)); }
+    else if (ev.key === 'Escape'){ ev.target.value = ''; draw(f); ev.target.blur(); }
+  }, true);
+  document.addEventListener('pointerdown', (ev) => {
+    const li = ev.target.closest && ev.target.closest('.find .hits li[data-k]');
+    if (li){ ev.preventDefault(); pick(box(li), +li.dataset.k); return; }
+    if (!(ev.target.closest && ev.target.closest('.find'))) document.querySelectorAll('.find .hits').forEach(ul => ul.hidden = true);   // click elsewhere: close the list
+  }, true);
+  document.addEventListener('wheel', (ev) => { if (ev.target.closest && ev.target.closest('.find')) ev.stopPropagation(); }, {capture:true, passive:true});   // scrolling the matches never turns the room
 }
 function setView(v){
   view = v;
