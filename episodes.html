@@ -58,33 +58,34 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
   <div class="side end">
   </div>
 </header>
-<!-- Welcome note: shows every time the gallery opens; the × closes it -->
-<div class="hello" id="hello" role="dialog" aria-modal="false" aria-labelledby="helloT" hidden>
-  <button class="hello-x" id="helloX" type="button" aria-label="Close">
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
-  </button>
-  <p class="hello-t" id="helloT">Login.jp</p>
-  <p>an archive of where culture and music collides.</p>
+<!-- Opening: every time the gallery opens, the screen is blurred while a sentence types itself out; it stays for
+     2 seconds, then the blur and the words fade and the gallery is there. A click or key skips ahead. -->
+<div class="hello" id="hello" aria-live="polite">
+  <p class="hello-line"><span id="helloText"></span><span class="hello-caret" aria-hidden="true"></span></p>
 </div>
 <style>
-.hello{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 40px));padding:30px 48px 28px;background:#fff;border:1px solid var(--ink);color:var(--ink);font:500 12px/1.6 var(--sans);text-transform:uppercase;text-align:center;animation:helloIn .35s ease both}
-.hello[hidden]{display:none}
-.hello p{margin:0}
-.hello .hello-t{font:400 16px/1.3 var(--mono);letter-spacing:.04em;margin-bottom:12px}
-.hello-x{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
-.hello-x:hover{opacity:.6}
-@keyframes helloIn{from{opacity:0;transform:translate(-50%,calc(-50% + 8px))}to{opacity:1;transform:translate(-50%,-50%)}}
-@media(prefers-reduced-motion:reduce){.hello{animation:none}}
+.hello{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
+  background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  transition:opacity .9s ease,-webkit-backdrop-filter .9s ease,backdrop-filter .9s ease}
+.hello.out{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);pointer-events:none}
+.hello-line{margin:0;max-width:34ch;text-align:center;font:400 15px/1.6 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.hello-caret{display:inline-block;width:.6em;height:1.1em;margin-left:2px;vertical-align:-.2em;background:var(--ink);animation:caret .9s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+@media(max-width:700px){.hello-line{font-size:13px}}
 </style>
 <script>
 {
-  const box = document.getElementById('hello');
-  {
-    box.hidden = false;                                   // every time the gallery opens
-    const close = () => { box.hidden = true; };
-    document.getElementById('helloX').addEventListener('click', close);
-    document.addEventListener('keydown', (ev) => { if (!box.hidden && ev.key === 'Escape'){ ev.stopImmediatePropagation(); close(); } }, true);
-  }
+  const SAY = 'an archive of where culture and music collides.';
+  const box = document.getElementById('hello'), out = document.getElementById('helloText');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, typing = 0, holding = 0, done = false;
+  const end = () => { if (done) return; done = true; clearTimeout(typing); clearTimeout(holding); out.textContent = SAY;
+    box.classList.add('out'); setTimeout(() => box.remove(), 950); };
+  const hold = () => { holding = setTimeout(end, 2000); };            // the full sentence stays for 2 seconds
+  const type = () => { out.textContent = SAY.slice(0, ++i); if (i < SAY.length) typing = setTimeout(type, 40 + Math.random() * 45); else hold(); };
+  if (still){ out.textContent = SAY; hold(); } else typing = setTimeout(type, 350);
+  box.addEventListener('click', end);
+  addEventListener('keydown', (ev) => { if (!done && document.getElementById('hello')){ ev.stopImmediatePropagation(); end(); } }, true);
 }
 </script>
 
@@ -717,7 +718,7 @@ const degPx = () => 90 / geo().P * .9;
     cam.tfz = zoom0() + geo().P * rnd(-.08, .14);               // drift a little closer or further away
     w.next = now + rnd(3500, 8000);
   };
-  const hello = () => { const h = document.getElementById('hello'); return !!h && !h.hidden; };   // while the welcome box is up, the room tours at once (phones too)
+  const hello = () => !!document.getElementById('hello');   // while the opening is on screen, the room tours at once (phones too)
   const wake = () => { if (hello()) return; quietSince = performance.now(); ease = 0; w.vy = w.vp = 0; w.next = 0; };
   ['pointermove','pointerdown','wheel','keydown','touchstart'].forEach(t => addEventListener(t, wake, {passive:true, capture:true}));
   function tour(now = performance.now()){
