@@ -281,12 +281,14 @@ footer .base{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:space-bet
 .detail.inroom .slide{opacity:0;transition:opacity .25s}
 .detail.inroom.landed .slide.on{opacity:1}   /* the sharp photo over the tile once the camera has arrived */
 .detail.inroom .card,.detail.inroom .d-foot{pointer-events:auto}
+.detail.inroom.landed .slide.on .photo,.detail.inroom.landed .slide.on .disc{pointer-events:auto;cursor:pointer}   /* the centre picture itself takes the click: it is the YouTube link */
 .detail .stage2{position:absolute;inset:64px 0 56px 0}
 /* the lens on the info view does not blur: it only tracks the brush for the clip's pixel patch */
 .detail .lens{z-index:0;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none!important;mask-image:none!important}
 .strip{position:absolute;inset:0;display:flex;align-items:center;gap:var(--gap);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding-inline:calc(50% - var(--sw) / 2);scroll-padding-inline:calc(50% - var(--sw) / 2);overscroll-behavior-x:contain;cursor:grab}
 .strip::-webkit-scrollbar{display:none}
 .strip.drag{cursor:grabbing;scroll-snap-type:none}
+.slide a.yt{display:contents}
 .slide{all:unset;flex:none;position:relative;width:var(--sw);aspect-ratio:1;scroll-snap-align:start;scroll-snap-stop:always;transition:opacity .3s,filter .3s}
 .slide:not(.on){opacity:.85}
 .card{position:absolute;inset:0;pointer-events:none;font:700 15px/1 var(--sans);text-transform:uppercase;letter-spacing:-.01em}
@@ -836,14 +838,18 @@ const BTS_URL = (e) => `behind-the-shutter.html?ep=${e.n}`;
 const GENRE_LABEL = {house:'House', hiphop:'Hip Hop', techno:'Techno', ambient:'Ambient'};
 let cur = -1, trackFor = null;
 const track = () => $('track');
+// The picture on the episode screen is a real link to the episode's video, so it opens in a new tab everywhere
+// (the claude.ai preview only lets plain links leave the page)
+const vid = (e) => (window.LOGINJP.VIDEOS || {})[e.n] || 'https://www.youtube.com/@loginnjp';
+const yt = (e, inner) => `<a class="yt" href="${esc(vid(e))}" target="_blank" rel="noopener" tabindex="-1" aria-label="Watch EP #${e.num} on YouTube">${inner}</a>`;
 function buildTrack(){
   if (trackFor === list) return;
   trackFor = list;
-  track().innerHTML = list.map((e,i) => `<button class="slide" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${art(e, true)}</button>`).join('');
+  track().innerHTML = list.map((e,i) => `<div class="slide" role="button" data-s="${i}" tabindex="-1" aria-label="EP #${e.num} ${esc(e.name)}">${yt(e, art(e, true))}</div>`).join('');
 }
 function fullAt(i){   // the episode screen: full-size pictures for this episode and its neighbours
   const n = list.length, sl = track().children;
-  for (const k of [i, i + 1, i - 1]){ const j = (k + n) % n, el = sl[j]; if (el && !el._full){ el._full = true; el.innerHTML = art(list[j]); } }
+  for (const k of [i, i + 1, i - 1]){ const j = (k + n) % n, el = sl[j]; if (el && !el._full){ el._full = true; el.innerHTML = yt(list[j], art(list[j])); } }
 }
 function slideStep(){
   const sl = track().querySelector('.slide');
@@ -896,7 +902,7 @@ function sharpen(v){
 }
 // The picture in the middle of the episode screen opens the episode's video on YouTube.
 // (through a link: this page's own function open() takes the name window.open)
-const openVideo = () => { const l = document.createElement('a'); l.href = $('dPlay').href; l.target = '_blank'; l.rel = 'noopener'; l.click(); };
+const openVideo = () => { const l = document.createElement('a'); l.href = $('dPlay').href; l.target = '_blank'; l.rel = 'noopener'; document.body.appendChild(l); l.click(); l.remove(); };   // for a click between the layers
 const picRect = () => {
   const d = $('detail'); if (d.classList.contains('hidden')) return null;
   const sl = track().querySelector('.slide.on'); if (!sl) return null;
@@ -1096,7 +1102,7 @@ addEventListener('pointermove', (ev) => {   // where the pointer is, -1..1 acros
   t.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') return; down = {x: ev.clientX, l: t.scrollLeft}; moved = false; });
   addEventListener('pointermove', (ev) => { if (!down) return; const dx = ev.clientX - down.x; if (Math.abs(dx) > 4){ moved = true; t.classList.add('drag'); t.scrollLeft = down.l - dx; } });
   addEventListener('pointerup', () => { if (!down) return; down = null; t.classList.remove('drag'); if (moved) show(Math.round(t.scrollLeft / slideStep())); });
-  t.addEventListener('click', (ev) => { const sl = ev.target.closest('.slide'); if (moved){ moved = false; return; } if (sl) show(+sl.dataset.s); });
+  t.addEventListener('click', (ev) => { const sl = ev.target.closest('.slide'); if (moved){ moved = false; ev.preventDefault(); return; } if (sl && !sl.classList.contains('on')){ ev.preventDefault(); show(+sl.dataset.s); } });   // a side picture is a step, not a link
 }
 document.addEventListener('keydown', (ev) => {
   if (!$('detail').classList.contains('hidden')){ if (ev.key === 'Escape') close(); if (ev.key === 'ArrowRight') show(cur + 1); if (ev.key === 'ArrowLeft') show(cur - 1); return; }
