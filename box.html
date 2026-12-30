@@ -133,7 +133,7 @@ body:has(#detail:not(.hidden)) .switch{pointer-events:none;visibility:hidden}   
 .stage .sharp{position:absolute;inset:-3%;width:106%;height:106%;pointer-events:none;opacity:0;
   -webkit-mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%);
           mask-image:radial-gradient(circle var(--r,0px) at var(--x,50%) var(--y,50%),#000 35%,transparent 100%)}
-.stage.clearspot,.stage.clearspot *{cursor:pointer!important}
+
   /* the clip is drawn very small and stretched to the screen: a deep, dreamy soft focus in full colour, cheap to play */
 /* fine film grain over it, speckled like an old print, shifting a few times a second */
 .stage .grain{position:absolute;inset:-12%;pointer-events:none;opacity:0;transition:opacity .6s ease;mix-blend-mode:overlay;
@@ -911,12 +911,7 @@ addEventListener('click', (ev) => {
   openVideo();
 }, true);
 addEventListener('pointermove', (ev) => { if (!$('detail').classList.contains('hidden')) document.documentElement.style.cursor = onPic(ev) ? 'pointer' : ''; }, {passive:true});
-addEventListener('click', (ev) => {
-  if (!clearHere() || dwell.k <= .45 || (ev.target.closest && ev.target.closest('.bx,.back,header,a,button,.d-nav'))) return;
-  if (Math.hypot(ev.clientX - dwell.cx, ev.clientY - dwell.cy) > 70 + 190 * dwell.k * .7) return;
-  ev.stopPropagation(); ev.preventDefault();
-  openVideo();
-}, true);
+// (the clear spot on the background is only a look: it no longer opens the video, only the centre picture does)
 function clip(e){   // the episode's looping clip, at the back of the room
   const v = $('dClip'), u = e && (window.LOGINJP.CLIPS || {})[e.n];
   stage.classList.toggle('clipping', !!u); $('detail').classList.toggle('noclip', !u);
