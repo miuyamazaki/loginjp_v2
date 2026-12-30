@@ -58,7 +58,7 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
   <div class="side end">
   </div>
 </header>
-<!-- Welcome note: shows when someone first enters the space (once per visit); the × closes it -->
+<!-- Welcome note: shows every time the gallery opens; the × closes it -->
 <div class="hello" id="hello" role="dialog" aria-modal="false" aria-labelledby="helloT" hidden>
   <button class="hello-x" id="helloX" type="button" aria-label="Close">
     <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
@@ -80,10 +80,9 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 <script>
 {
   const box = document.getElementById('hello');
-  let seen = false; try { seen = sessionStorage.getItem('loginjp-hello') === '1'; } catch (e) {}
-  if (!seen){
-    box.hidden = false;
-    const close = () => { box.hidden = true; try { sessionStorage.setItem('loginjp-hello', '1'); } catch (e) {} };
+  {
+    box.hidden = false;                                   // every time the gallery opens
+    const close = () => { box.hidden = true; };
     document.getElementById('helloX').addEventListener('click', close);
     document.addEventListener('keydown', (ev) => { if (!box.hidden && ev.key === 'Escape'){ ev.stopImmediatePropagation(); close(); } }, true);
   }
