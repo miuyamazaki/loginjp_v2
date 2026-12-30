@@ -69,7 +69,8 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tools .tags{flex-direction:column;align-items:flex-start;gap:6px}
 .find{position:relative;z-index:4}
 .find .q{width:220px;height:28px;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 11px var(--sans);outline:none;-webkit-appearance:none;appearance:none}
-.find .q::placeholder{color:var(--mute)}
+.find .q::placeholder{color:var(--mute);text-transform:uppercase}
+.find .q{text-transform:uppercase}
 .find .q::-webkit-search-cancel-button{filter:grayscale(1) brightness(.4);cursor:pointer}
 .find .q:focus{box-shadow:0 0 0 1px var(--ink)}
 .find .hits{position:absolute;left:0;top:100%;width:max(220px,100%);max-height:min(320px,50vh);overflow-y:auto;margin:-1px 0 0;padding:0;list-style:none;background:#fff;border:1px solid var(--ink);overscroll-behavior:contain}
