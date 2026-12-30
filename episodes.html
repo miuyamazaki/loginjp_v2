@@ -371,7 +371,8 @@ function shuffled(a, seed){ const r = rng(seed); a = a.slice(); for (let i = a.l
 const SPHERE = 5.2, SPACING = 1.1;   // the globe's radius and the distance between pictures, in grid cells
 const BANDS = Math.round(Math.PI * SPHERE / SPACING);   // lines of latitude from the top to the bottom
 const CELLS = [];
-for (let b = 0; b <= BANDS; b++){
+const TRIM = 3;                    // the top and bottom three rings are left empty
+for (let b = TRIM; b <= BANDS - TRIM; b++){
   const lat = -90 + 180 * b / BANDS, n = Math.max(1, Math.floor(2 * Math.PI * SPHERE * Math.cos(lat * Math.PI / 180) / SPACING));
   for (let k = 0; k < n; k++) CELLS.push({b, k, lat, lon: (360 * (k + (b % 2) * .5) / n) % 360});
 }
