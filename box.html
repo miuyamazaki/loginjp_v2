@@ -94,6 +94,9 @@ header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{displa
 .tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .tools .tags{justify-content:flex-start;flex:1 1 auto}
 .tools .switch{margin-left:auto}
+/* the pointer is a square: black on the gallery, white on the episode screens */
+html,html *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1' y='1' width='14' height='14' fill='%23111'/%3E%3C/svg%3E") 8 8,default!important}
+html:has(#detail:not(.hidden)),html:has(#detail:not(.hidden)) *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='1.5' y='1.5' width='13' height='13' fill='%23fff' stroke='rgba(0,0,0,.3)' stroke-width='1'/%3E%3C/svg%3E") 8 8,default!important}
 body:has(#detail:not(.hidden)) .switch{pointer-events:none;visibility:hidden}   /* episode screen open: the Gallery/Index switch can't be hit by mistake when closing */
 @media (max-width:700px),(hover:none) and (pointer:coarse){.cyl .tile .photo,.cyl .tile .disc{filter:none!important}}   /* phones: no edge blur */
 /* search: above the Latest episode button; matches show in a list under the box */
