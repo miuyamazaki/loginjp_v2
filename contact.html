@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact — login.jp</title>
+<meta name="description" content="Inquiries, requests and collaborations with login.jp.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,9 +21,32 @@ header nav a{text-decoration:none;color:var(--mute)}
 header nav a:hover,header nav a:focus-visible{color:var(--ink)}
 header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
-@media(max-width:640px){header{flex-wrap:nowrap}header nav{gap:14px}}   /* phones: the tabs stay on the logo's line 
-main{display:grid;place-items:center;min-height:calc(100vh - 62px);min-height:calc(100svh - 62px);padding:24px;text-align:center}
-main p{margin:0;color:var(--mute)}
+@media(max-width:640px){header{flex-wrap:nowrap}header nav{gap:14px}}   /* phones: the tabs stay on the logo's line */
+main{max-width:640px;margin:0 auto;padding:56px 24px 96px}
+h1{margin:0 0 6px;font:700 20px/1.3 var(--sans);letter-spacing:.01em}
+.ja{margin:0 0 28px;font:500 13px/1.7 var(--sans);text-transform:none}
+.intro p{margin:0 0 14px;font:500 13px/1.7 var(--sans);text-transform:none}
+.intro p.ja-p{color:var(--ink)}
+.intro{margin-bottom:40px}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font:500 11px var(--sans);letter-spacing:.04em}
+@media(max-width:640px){br.wide{display:none}}
+.note{margin:0 0 -4px;color:var(--mute);font-size:11px}
+input,select,textarea{width:100%;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 13px var(--sans);text-transform:none;outline:none;-webkit-appearance:none;appearance:none}
+input,select{height:36px}
+select{padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
+select:invalid{color:var(--mute)}
+textarea{min-height:180px;padding:10px;line-height:1.6;resize:vertical}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 1px var(--ink)}
+.was-checked :invalid{border-color:#c0392b;box-shadow:0 0 0 1px #c0392b}
+button[type=submit]{justify-self:start;height:36px;padding:0 22px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:#fff;font:500 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+button[type=submit]:hover{background:#fff;color:var(--ink)}
+button[type=submit]:disabled{opacity:.5;cursor:default}
+.status{min-height:1.5em;margin:0;color:var(--mute);text-transform:none;font-size:13px}
+.status.err{color:#c0392b}
+.sent{display:none;padding:28px 0;font:500 13px/1.7 var(--sans);text-transform:none}
+.done form{display:none}.done .sent{display:block}
+@media(max-width:640px){main{padding-top:36px}h1{font-size:17px}}
 </style>
 </head>
 <body>
@@ -32,12 +56,74 @@ main p{margin:0;color:var(--mute)}
     <a href="episodes.html">Episodes</a>
     <a href="articles.html" hidden>Projects</a>   <!-- Projects tab: hidden for now, page kept -->
     <a href="https://shop.loginjp.org/" target="_blank" rel="noopener">Shop</a>
+    <a href="contact.html" class="on" aria-current="page">Contact</a>
   </nav>
   <div class="side"></div>
 </header>
 <main>
-  <h1 class="visually-hidden" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Contact</h1>
-  <p>Work in progress</p>
+  <div class="intro">
+    <h1>INQUIRIES,REQUESTS,COLLABORATIONS.</h1>
+    <p class="ja" lang="ja">お問い合わせ・ご依頼・コラボレーションについて</p>
+    <p>We are always open to　collaborations and partnerships with artists, brands,creatives,and organizations.</p>
+    <p class="ja-p" lang="ja">アーティスト、ブランド、クリエイターの皆さまとの新たな<br class="wide">コラボレーションやパートナーシップのご相談をお待ちしています。</p>
+    <p class="ja-p" lang="ja">ご提案やご依頼がございましたら、お気軽にお問い合わせください。</p>
+  </div>
+  <div id="box">
+    <form id="form" novalidate>
+      <p class="note">All fields are required.</p>
+      <label>I am a…
+        <select name="type" required>
+          <option value="" selected disabled>Select one</option>
+          <option>Artist / DJ</option>
+          <option>Brand / Company / Organization</option>
+          <option>Creative</option>
+          <option>Others</option>
+        </select>
+      </label>
+      <label>Name<input name="name" type="text" autocomplete="name" required></label>
+      <label>Email<input name="email" type="email" autocomplete="email" required></label>
+      <label>Message<textarea name="message" required></textarea></label>
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+      <button type="submit">Send</button>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="sent" id="sent" role="status">Thank you. Your message has been sent. We'll get back to you soon.<br><span lang="ja">お問い合わせありがとうございます。内容を確認のうえ、ご連絡いたします。</span></p>
+  </div>
 </main>
+<script>
+// Where the form is sent. GitHub Pages can't receive forms itself, so this is a form service's address
+// (for example a Formspree form: https://formspree.io/f/xxxxxxx). Until one is set, Send opens the visitor's
+// mail app with the message filled in, addressed to the site's contact address.
+const FORM_ENDPOINT = '';
+const TO = 'hello@loginjp.org';
+const form = document.getElementById('form'), status = document.getElementById('status');
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  form.classList.add('was-checked');
+  status.classList.remove('err'); status.textContent = '';
+  if (!form.checkValidity()){
+    const bad = form.querySelector(':invalid'); bad.focus();
+    status.classList.add('err'); status.textContent = 'Please fill in every field' + (bad.type === 'email' && bad.value ? ' with a valid email address.' : '.');
+    return;
+  }
+  const d = Object.fromEntries(new FormData(form));
+  if (d._gotcha) return;
+  if (!FORM_ENDPOINT){
+    const a = document.createElement('a');
+    a.href = `mailto:${TO}?subject=${encodeURIComponent('Inquiry (' + d.type + ') — ' + d.name)}&body=${encodeURIComponent(`${d.message}\n\n—\n${d.name}\n${d.email}\n${d.type}`)}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    status.textContent = 'Your mail app should open with the message ready to send.';
+    return;
+  }
+  const btn = form.querySelector('button'); btn.disabled = true; status.textContent = 'Sending…';
+  try {
+    const r = await fetch(FORM_ENDPOINT, {method:'POST', headers:{'Accept':'application/json', 'Content-Type':'application/json'}, body: JSON.stringify({type:d.type, name:d.name, email:d.email, message:d.message, _replyto:d.email, _subject:`Inquiry (${d.type}) — ${d.name}`})});
+    if (!r.ok) throw new Error(r.status);
+    document.getElementById('box').classList.add('done');
+  } catch (e) {
+    status.classList.add('err'); status.textContent = `Sorry, the message couldn't be sent. Please try again, or email ${TO}.`;
+  } finally { btn.disabled = false; }
+});
+</script>
 </body>
 </html>
