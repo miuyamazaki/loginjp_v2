@@ -769,7 +769,7 @@ stage.addEventListener('wheel', (ev) => {
   const mouse = ev.deltaMode === 1 || (ev.deltaX === 0 && Math.abs(ev.deltaY) >= 50 && Number.isInteger(ev.deltaY));
   if (mouse){ cam.ty += ev.deltaY * .12; return; }                                         // a mouse wheel: turn, eased
   const s = degPx();                                                                       // a trackpad: follow the fingers
-  cam.ty = cam.yaw = cam.ty + ev.deltaX * s;
+  cam.ty = cam.yaw = cam.ty - ev.deltaX * s;   // sideways the other way round: swipe right, look right
   cam.tp = cam.pitch = clampP(cam.tp - ev.deltaY * s);
   update();
 }, {passive:false});
@@ -794,11 +794,11 @@ stage.addEventListener('wheel', (ev) => {
     const dx = ev.clientX - last.x, dy = ev.clientY - last.y;
     if (!dragged){ if (Math.hypot(dx, dy) < 5) return; dragged = true; v3.classList.add('drag'); }
     const s = degPx();
-    cam.ty = cam.yaw = cam.ty - dx * s;
+    cam.ty = cam.yaw = cam.ty + dx * s;          // drag right, look right
     cam.tp = cam.pitch = clampP(cam.tp + dy * s);
     const t = performance.now(), gap = Math.max(4, t - (last.t || t - 16));
     last = {x:ev.clientX, y:ev.clientY, t};
-    samples.push({t, dt: Math.min(gap, 60), y:-dx * s, p:dy * s}); while (samples.length && t - samples[0].t > 120) samples.shift();
+    samples.push({t, dt: Math.min(gap, 60), y:dx * s, p:dy * s}); while (samples.length && t - samples[0].t > 120) samples.shift();
     update();
   });
   const up = (ev) => {
