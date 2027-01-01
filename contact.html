@@ -22,8 +22,9 @@ header nav a:hover,header nav a:focus-visible{color:var(--ink)}
 header nav a.on{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 header .side{flex:0 0 auto}header nav{margin-left:auto}header nav + .side{display:none}
 @media(max-width:640px){header{flex-wrap:nowrap}header nav{gap:14px}}   /* phones: the tabs stay on the logo's line */
-main{margin:0;padding:56px 24px 96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:start}
-@media(min-width:900px){main{padding:72px 24px 96px;gap:96px}#box{max-width:560px;width:100%;justify-self:end}.intro{position:sticky;top:96px}}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(255,255,255,.4),rgba(255,255,255,.4)),#fff url('images/contact-bg.webp') center/cover no-repeat}   /* the picture stays put behind the page (also on iPhone); a light veil keeps the text readable */
+main{margin:0;padding:56px 24px 96px;display:grid;grid-template-columns:minmax(0,480px) minmax(0,520px);justify-content:center;gap:64px;align-items:start}
+@media(min-width:900px){main{padding:96px 10vw 96px;gap:72px}.intro{position:sticky;top:120px}}
 @media(max-width:899px){main{grid-template-columns:minmax(0,1fr);max-width:640px;gap:0}}
 h1{margin:0 0 6px;font:700 20px/1.3 var(--sans);letter-spacing:.01em}
 .ja{margin:0 0 28px;font:500 13px/1.7 var(--sans);text-transform:none}
@@ -34,7 +35,7 @@ h1{margin:0 0 6px;font:700 20px/1.3 var(--sans);letter-spacing:.01em}
 form{display:grid;gap:18px}
 label{display:grid;gap:6px;font:500 11px var(--sans);letter-spacing:.04em}
 @media(max-width:640px){br.wide{display:none}}
-.note{margin:0 0 -4px;color:var(--mute);font-size:11px}
+.note{margin:0 0 -4px;color:var(--ink);font-size:11px}
 input,select,textarea{width:100%;padding:0 10px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:500 13px var(--sans);text-transform:none;outline:none;-webkit-appearance:none;appearance:none}
 input,select{height:36px}
 select{text-transform:uppercase;padding-right:30px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23111'/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
@@ -45,7 +46,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 1px var(--ink)}
 button[type=submit]{justify-self:start;height:36px;padding:0 22px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:#fff;font:500 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 button[type=submit]:hover{background:#fff;color:var(--ink)}
 button[type=submit]:disabled{opacity:.5;cursor:default}
-.status{min-height:1.5em;margin:0;color:var(--mute);font-size:12px}
+.status{min-height:1.5em;margin:0;color:var(--ink);font-size:12px}
 .status.err{color:#c0392b}
 .sent{display:none;padding:28px 0;font:500 13px/1.7 var(--sans)}
 .done form{display:none}.done .sent{display:block}
