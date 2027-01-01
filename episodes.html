@@ -419,8 +419,8 @@ function geo(){
   const c = 2 * P / 9;                                                        // one grid cell: 9 across a wall
   return {P, c, R:4.5 * c, H:3 * c};                                          // half width/depth and half height of the room
 }
-// The room is a sphere you stand in the middle of, like the inside of a globe, with the pictures scattered over
-// it at random in different sizes, each facing you. Every cell has a fixed place in a random-looking order, so
+// The room is three spheres, one inside another, that you stand in the middle of, like the inside of a globe,
+// with the pictures scattered over them at random, near and far, in slightly different sizes, each facing you. Every cell has a fixed place in a random-looking order, so
 // episodes land scattered round the middle band, EP #01 first, and each new episode takes the next cell: the
 // globe fills up gradually. While there are few episodes, each one is also repeated in more cells (up to the
 // top and down to the bottom) so the globe never looks empty.
@@ -434,6 +434,7 @@ const SPHERE = 5.2, SPACING = 1.1;   // the globe's radius and the distance betw
 // without touching: each new one goes in the most open spot among a handful of random tries.
 const UNIT = SPACING / SPHERE;       // one picture's width, as an angle on the globe (radians)
 const LAT_MAX = 54;                  // nothing near the very top or bottom
+const SHELLS = [.74, 1, 1.32];       // three spheres one inside another, for depth: near, middle and far
 function scatter(count, latMax, seed, have = []){
   const r = rng(seed), out = [], all = have.slice(), D = Math.PI / 180;
   const ang = (p, q) => { const a = p.lat * D, b = q.lat * D, d = (p.lon - q.lon) * D;
@@ -442,13 +443,14 @@ function scatter(count, latMax, seed, have = []){
   for (let k = 0; k < count; k++){
     let best = null, bestGap = -1e9;
     for (let t = 0; t < 40; t++){
-      const s = .62 + Math.pow(r(), 1.6) * .85;                          // mostly small and medium, a few big
-      const q = {lat: Math.asin((r() * 2 - 1) * sm) / D, lon: r() * 360, s};   // even over the surface
+      const s = .7 + r() * .6;                                           // a little smaller or bigger
+      const sh = SHELLS[Math.floor(r() * SHELLS.length)];              // which of the nested spheres
+      const q = {lat: Math.asin((r() * 2 - 1) * sm) / D, lon: r() * 360, s, r: sh};   // even over the surface
       let gap = 1e9;
-      for (const o of all) gap = Math.min(gap, ang(q, o) - (q.s + o.s) / 2 * UNIT * 1.06);
+      for (const o of all) if (o.r === q.r) gap = Math.min(gap, ang(q, o) - (q.s + o.s) / 2 * UNIT / q.r * 1.06);   // only pictures on the same sphere need room
       if (gap > bestGap){ bestGap = gap; best = q; }
     }
-    if (bestGap < 0) best.s = Math.max(.5, best.s + bestGap / UNIT * 1.6);    // crowded: shrink it to fit
+    if (bestGap < 0) best.s = Math.max(.45, best.s + bestGap / UNIT * best.r * 1.6);    // crowded: shrink it to fit
     best.k = have.length + k; out.push(best); all.push(best);
   }
   return out;
@@ -457,7 +459,7 @@ function scatter(count, latMax, seed, have = []){
 const MAIN = scatter(37, 30, 37);
 const REST = scatter(150, LAT_MAX, 11, MAIN);
 function cellPos(q, g){
-  const Rs = SPHERE * g.c, L = q.lat * Math.PI / 180, T = q.lon * Math.PI / 180;
+  const Rs = SPHERE * g.c * (q.r || 1), L = q.lat * Math.PI / 180, T = q.lon * Math.PI / 180;
   const o = {x: -Rs * Math.cos(L) * Math.sin(T), y: Rs * Math.sin(L), z: -Rs * Math.cos(L) * Math.cos(T),
              t: `rotateY(${q.lon.toFixed(2)}deg) rotateX(${q.lat.toFixed(2)}deg)`, w: 0, lat: q.lat, s: q.s || 1};   // facing the middle
   o.th = q.lon;
